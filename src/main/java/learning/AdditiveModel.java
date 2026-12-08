@@ -98,6 +98,22 @@ public final class AdditiveModel {
         }
         return coefficients[a] * wa + coefficients[b] * wb + coefficients[c] * wc + coefficients[d] * wd;
     }
+    /** Sparse interpolation weights of one action's terms (baseline first), for experimental learners. Returns the count. */
+    static int sparse(BoardFacts.Action action, int[] index, double[] amount) {
+        int n = 0; index[n] = 0; amount[n++] = 1;
+        double[] values = action.values();
+        for (Term term : TERMS) {
+            double x = coordinate(values, term.first()), y = term.second() < 0 ? 0 : coordinate(values, term.second());
+            int x0 = (int) x, x1 = (int) Math.ceil(x), y0 = (int) y, y1 = (int) Math.ceil(y);
+            double dx = x - x0, dy = y - y0;
+            index[n] = term.offset() + x0 * term.width() + y0; amount[n++] = (1 - dx) * (1 - dy);
+            index[n] = term.offset() + x1 * term.width() + y0; amount[n++] = dx * (1 - dy);
+            index[n] = term.offset() + x0 * term.width() + y1; amount[n++] = (1 - dx) * dy;
+            index[n] = term.offset() + x1 * term.width() + y1; amount[n++] = dx * dy;
+        }
+        return n;
+    }
+    static int sparseCapacity() { return 1 + 4 * TERMS.size(); }
     private double predict(BoardFacts.Action action) {
         double value = weights[0];
         for (Term term : TERMS) value += term(term, action.values(), null, 0);

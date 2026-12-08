@@ -1,0 +1,11 @@
+game 100: last-100 training mean 19874; 0.1995 ms/move
+game 200: last-100 training mean 22355; 0.1804 ms/move
+game 300: last-100 training mean 22491; 0.1685 ms/move
+game 400: last-100 training mean 21338; 0.1652 ms/move
+game 500: last-100 training mean 24578; 0.1628 ms/move
+game 600: last-100 training mean 25697; 0.1586 ms/move
+game 700: last-100 training mean 28607; 0.1572 ms/move
+game 800: last-100 training mean 27825; 0.1573 ms/move
+game 900: last-100 training mean 28093; 0.1582 ms/move
+game 1000: last-100 training mean 27785; 0.1590 ms/move
+online beta=0.2 games=1000 trainSeconds=212 moves=1332005 msPerMove=0.1590 relationalEntries=28601 updates=1332005 evalSeed=202612081946 holdoutMean=28955 +/- 1875

@@ -1,0 +1,1 @@
+online beta=1.0 games=1000 trainSeconds=281 moves=1714681 msPerMove=0.1636 relationalEntries=31800 updates=1714681 evalSeed=202612081946 holdoutMean=40280 +/- 2427
