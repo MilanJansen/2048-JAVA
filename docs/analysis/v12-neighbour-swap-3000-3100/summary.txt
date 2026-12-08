@@ -1,0 +1,4 @@
+Post-hoc diagnostic; same 200 seeds as prior comparison, not a fresh confirmation set. Two variants, 400 games total.
+3000_with_3100_neighbours: mean 10765.48; change versus own original -1021.66 +/- 843.22 (approximate paired 95%, no multiplicity adjustment)
+3100_with_3000_neighbours: mean 10685.62; change versus own original +264.40 +/- 856.56 (approximate paired 95%, no multiplicity adjustment)
+Original checkpoint file hashes unchanged. Swapped only relative-neighbour table entries; all other weights and preview trust unchanged. Interactions between tables mean a swap is not a complete alternative learning algorithm.

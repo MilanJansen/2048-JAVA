@@ -1,325 +1,151 @@
 package game;
 
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Board
- * @author petrnemecek
- *
- */
-public class Board implements Cloneable {
+/** Immutable 4x4 board. Cells are exponents: 0 = empty, 1 = 2, 2 = 4, ... */
+public final class Board {
+    public static final double TWO_PROBABILITY = 0.9;
+    public record TileMotion(int from, int to, long value, boolean merged) {}
+    public record MoveOutcome(Board board, List<TileMotion> tiles) {}
+    public record SpawnOutcome(Board board, double probability) {}
+    private final byte[] cells;
+    private final long score;
+    private final int moves;
 
-	private int size; 						// size of the grid
-	private int score; 						// game score
-	private int emptyTiles;					// number of tiles with zero value
-	private int initTiles = 2; 				// number of tiles board starts with (usually two tiles)
-	private boolean gameover = false; 		// game is over when 2048 tile is found
-	private String wonOrLost = "";				// won or lost
-	private boolean genNewTile = false;		// generate new tile when any tile moved
-	private List<List<Tile>> tiles;			// board
+    private Board(byte[] cells, long score, int moves) {
+        this.cells = cells;
+        this.score = score;
+        this.moves = moves;
+    }
 
-	/**
-	 * {@link Constructor}
-	 * 
-	 */
-	public Board(int size) {
-		super();
-		this.size = size;
-		this.emptyTiles = this.size * this.size;
-		this.tiles = new ArrayList<>();
+    public static Board start(RandomSource random) {
+        return new Board(new byte[16], 0, 0).spawn(random).spawn(random);
+    }
 
-		start();
-	}
+    public static Board of(long... values) {
+        if (values.length != 16) throw new IllegalArgumentException("A board has 16 cells");
+        byte[] cells = new byte[16];
+        for (int i = 0; i < 16; i++) {
+            long value = values[i];
+            if (value < 0 || value == 1 || (value != 0 && (value & (value - 1)) != 0))
+                throw new IllegalArgumentException("Tiles must be zero or powers of two starting at 2");
+            cells[i] = (byte) (value == 0 ? 0 : Long.numberOfTrailingZeros(value));
+        }
+        return new Board(cells, 0, 0);
+    }
 
-	private void initialize() {
-		for (int row = 0; row < this.size; row++) {
-			tiles.add(new ArrayList<Tile>());
-			for (int col = 0; col < this.size; col++) {
-				tiles.get(row).add(new Tile());
-			}
-		}
-	}
-	
-	private void start() {
-		Game.CONTROLS.bind();
-		initialize();
-		genInitTiles();
-		//show();
-	}
+    public byte[] cells() { return cells.clone(); }
+    public static Board fromCells(byte[] cells) {
+        if (cells.length != 16) throw new IllegalArgumentException("Expected 16 cells");
+        for (byte cell : cells) if (cell < 0 || cell > 62) throw new IllegalArgumentException("Invalid tile exponent");
+        return new Board(cells.clone(), 0, 0);
+    }
+    public long score() { return score; }
+    public int moves() { return moves; }
+    public long tile(int row, int col) { return value(cells[row * 4 + col]); }
+    public long maxTile() {
+        byte max = 0;
+        for (byte cell : cells) max = (byte) Math.max(max, cell);
+        return value(max);
+    }
+    private static long value(byte exponent) { return exponent == 0 ? 0 : 1L << exponent; }
 
-	public Object clone() throws CloneNotSupportedException
-	{
-		return super.clone();
-	}
+    /** Movement alone, without random spawning. */
+    public Board slide(Direction direction) {
+        return slide(direction, null);
+    }
+    public MoveOutcome analyze(Direction direction) {
+        List<TileMotion> tiles = new ArrayList<>();
+        return new MoveOutcome(slide(direction, tiles), List.copyOf(tiles));
+    }
+    private Board slide(Direction direction, List<TileMotion> tiles) {
+        byte[] next = new byte[16];
+        long gain = 0;
+        for (int line = 0; line < 4; line++) {
+            byte[] packed = new byte[4];
+            int[] origins = tiles == null ? null : new int[4];
+            int length = 0;
+            for (int offset = 0; offset < 4; offset++) {
+                byte cell = cells[index(direction, line, offset)];
+                if (cell != 0) {
+                    if (origins != null) origins[length] = index(direction, line, offset);
+                    packed[length++] = cell;
+                }
+            }
+            int destination = 0;
+            for (int i = 0; i < length; i++) {
+                byte exponent = packed[i];
+                int dest = index(direction, line, destination);
+                boolean merges = i + 1 < length && packed[i + 1] == exponent;
+                if (tiles != null) {
+                    tiles.add(new TileMotion(origins[i], dest, value(exponent), merges));
+                    if (merges) tiles.add(new TileMotion(origins[i + 1], dest, value(exponent), true));
+                }
+                if (i + 1 < length && packed[i + 1] == exponent) {
+                    if (exponent >= 62) throw new ArithmeticException("Tile exceeds supported long range");
+                    exponent++;
+                    gain = Math.addExact(gain, value(exponent));
+                    i++;
+                }
+                next[index(direction, line, destination++)] = exponent;
+            }
+        }
+        if (Arrays.equals(cells, next)) return this;
+        return new Board(next, Math.addExact(score, gain), moves + 1);
+    }
 
-	public int getSize() {
-		return size;
-	}
+    private static int index(Direction direction, int line, int offset) {
+        return switch (direction) {
+            case LEFT -> line * 4 + offset;
+            case RIGHT -> line * 4 + (3 - offset);
+            case UP -> offset * 4 + line;
+            case DOWN -> (3 - offset) * 4 + line;
+        };
+    }
 
-	public void setSize(int size) {
-		this.size = size;
-	}
+    public Board step(Direction direction, RandomSource random) {
+        Board moved = slide(direction);
+        return moved == this ? this : moved.spawn(random);
+    }
 
-	public List<List<Tile>> getTiles() {
-		return tiles;
-	}
+    private Board spawn(RandomSource random) {
+        int empty = 0;
+        for (byte cell : cells) if (cell == 0) empty++;
+        if (empty == 0) return this;
+        int chosen = random.nextInt(empty);
+        byte[] next = cells.clone();
+        for (int i = 0; i < 16; i++) {
+            if (next[i] == 0 && chosen-- == 0) {
+                next[i] = (byte) (random.nextDouble() < TWO_PROBABILITY ? 1 : 2);
+                break;
+            }
+        }
+        return new Board(next, score, moves);
+    }
 
-	public void setTiles(List<List<Tile>> tiles) {
-		this.tiles = tiles;
-	}
+    /** Exact next-tile distribution. Does not consume randomness or reveal a future RNG value. */
+    public List<SpawnOutcome> spawnOutcomes() {
+        int empty = 0;
+        for (byte cell : cells) if (cell == 0) empty++;
+        if (empty == 0) return List.of(new SpawnOutcome(this, 1));
+        List<SpawnOutcome> outcomes = new ArrayList<>(empty * 2);
+        for (int i = 0; i < 16; i++) if (cells[i] == 0) {
+            for (byte exponent = 1; exponent <= 2; exponent++) {
+                byte[] next = cells.clone(); next[i] = exponent;
+                outcomes.add(new SpawnOutcome(new Board(next, score, moves),
+                        (exponent == 1 ? TWO_PROBABILITY : 1 - TWO_PROBABILITY) / empty));
+            }
+        }
+        return List.copyOf(outcomes);
+    }
 
-	public Tile getTileAt(int row, int col) {
-		return tiles.get(row).get(col);
-	}
-
-	public void setTileAt(int row, int col, Tile t) {
-		tiles.get(row).set(col, t);
-	}
-
-	public void remTileAt(int row, int col) {
-		tiles.get(row).remove(col);
-	}
-	
-	public int getScore() {
-		return score;
-	}
-
-	/**
-	 * merges two touching {@link Tile} with the same number into one
-	 * @param sequence of {@link Tile}
-	 * @return merged sequence of {@link Tile}
-	 */
-	private List<Tile> mergeTiles(List<Tile> sequence) {
-		for (int l = 0; l < sequence.size() - 1; l++) {
-			if (sequence.get(l).getValue() == sequence.get(l + 1).getValue()) {
-				int value;
-				if ((value = sequence.get(l).merging()) == 2048) {
-					gameover = true;
-				}
-				score += value;
-				sequence.remove(l + 1);
-				genNewTile = true; // board has changed its state
-				emptyTiles++;
-			}
-		}
-		return sequence;
-	}
-
-	/**
-	 * creates empty {@link Tile} instances and adds them to the left (resp. top) of merged sequence to fit the board
-	 * @param merged sequence of {@link Tile}
-	 * @return refilled sequence with required number of empty {@link Tile}
-	 */
-	private List<Tile> addEmptyTilesFirst(List<Tile> merged) {
-		for (int k = merged.size(); k < size; k++) {
-			merged.add(0, new Tile());
-		}
-		return merged;
-	}
-
-	/**
-	 * creates empty {@link Tile} instances and adds them to the right (resp. bottom) of merged sequence to fit the board
-	 * @param merged sequence of {@link Tile}
-	 * @return refilled sequence with required number of empty {@link Tile}
-	 */
-	private List<Tile> addEmptyTilesLast(List<Tile> merged) { // boolean last/first
-		for (int k = merged.size(); k < size; k++) {
-			merged.add(k, new Tile());
-		}
-		return merged;
-	}
-
-	private List<Tile> removeEmptyTilesRows(int row) {
-
-		List<Tile> moved = new ArrayList<>();
-
-		for (int col = 0; col < size; col++) {
-			if (!getTileAt(row, col).isEmpty()) { // NOT empty
-				moved.add(getTileAt(row, col));
-			}
-		}
-
-		return moved;
-	}
-
-	private List<Tile> removeEmptyTilesCols(int row) {
-
-		List<Tile> moved = new ArrayList<>();
-
-		for (int col = 0; col < size; col++) {
-			if (!getTileAt(col, row).isEmpty()) { // NOT empty
-				moved.add(getTileAt(col, row));
-			}
-		}
-
-		return moved;
-	}
-
-	private List<Tile> setRowToBoard(List<Tile> moved, int row) {
-		for (int col = 0; col < tiles.size(); col++) {
-			if (moved.get(col).hasMoved(row, col)) {
-				genNewTile = true;
-			}
-			setTileAt(row, col, moved.get(col));
-		}
-
-		return moved;
-	}
-
-	private List<Tile> setColToBoard(List<Tile> moved, int row) {
-		for (int col = 0; col < tiles.size(); col++) {
-			if (moved.get(col).hasMoved(col, row)) {
-				genNewTile = true;
-			}			
-			setTileAt(col, row, moved.get(col));
-		}
-
-		return moved;
-	}
-
-	public void moveUp() {
-
-		List<Tile> moved;
-
-		for (int row = 0; row < size; row++) {
-
-			moved = removeEmptyTilesCols(row);
-			moved = mergeTiles(moved);
-			moved = addEmptyTilesLast(moved);
-			moved = setColToBoard(moved, row);
-
-		}
-
-	}
-
-	public void moveDown() {
-
-		List<Tile> moved;
-
-		for (int row = 0; row < size; row++) {
-
-			moved = removeEmptyTilesCols(row);
-			moved = mergeTiles(moved);
-			moved = addEmptyTilesFirst(moved);
-			moved = setColToBoard(moved, row);
-
-		}
-		
-	}
-
-	public void moveLeft() {
-
-		List<Tile> moved;
-
-		for (int row = 0; row < size; row++) {
-
-			moved = removeEmptyTilesRows(row);
-			moved = mergeTiles(moved);
-			moved = addEmptyTilesLast(moved);
-			moved = setRowToBoard(moved, row);
-
-		}
-		
-	}
-
-	public void moveRight() {
-
-		List<Tile> moved;
-		
-		for (int row = 0; row < size; row++) {
-
-			moved = removeEmptyTilesRows(row);
-			moved = mergeTiles(moved);
-			moved = addEmptyTilesFirst(moved);
-			moved = setRowToBoard(moved, row);
-
-		}
-		
-	}
-	
-	public void isGameOver() {
-		
-		if (gameover) {
-			// vyhrál jsi (na desce je dláždice 2048)
-			// end(true);
-			setWonOrLost("WON");
-		} else {
-			if (isFull()) {
-				if (!isMovePossible()) {
-					// you lost (board is full with no tiles to merge)
-					// end(false);
-					setWonOrLost("LOST");
-				}
-				
-			} else {
-				newRandomTile(); // game continues
-			}
-		}
-	}
-	
-	private boolean isFull() {
-		return emptyTiles == 0;
-	}
-	
-	private boolean isMovePossible() {
-		for (int row = 0; row < size; row++) {
-			for (int col = 0; col < size - 1; col++) {
-				if (getTileAt(row, col).getValue() == getTileAt(row, col + 1).getValue()) {
-					return true;
-				}
-			}
-		}
-		
-		for (int row = 0; row < size - 1; row++) {
-			for (int col = 0; col < size; col++) {
-				if (getTileAt(col, row).getValue() == getTileAt(col, row + 1).getValue()) {
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	private void genInitTiles() {
-		for (int i = 0; i < initTiles; i++) {
-			genNewTile = true;
-			newRandomTile();
-		}
-	}
-
-	private void newRandomTile() {
-		if (genNewTile) {
-			int row;
-			int col;
-			int value = Math.random() < 0.9 ? 2 : 4;
-			do {
-				row = (int) (Math.random () * 4);
-				col = (int) (Math.random () * 4);
-			} while (getTileAt(row, col).getValue() != 0);
-			setTileAt(row, col, new Tile(value, row, col));
-			emptyTiles--;
-			genNewTile = false;
-		}
-	}
-
-	protected void show() {
-		for (int i = 0; i < 2; ++i) System.out.println();
-		System.out.println("SCORE: " + score);
-		for (int i = 0; i < tiles.size(); i++) {
-			for (int j = 0; j < tiles.get(i).size(); j++) {
-				System.out.format("%-5d", getTileAt(i, j).getValue());
-			}
-			System.out.println();
-		}
-	}
-
-	public String getWonOrLost() {
-		return wonOrLost;
-	}
-
-	public void setWonOrLost(String wonOrLost) {
-		this.wonOrLost = wonOrLost;
-	}
-
+    public int legalMask() {
+        int mask = 0;
+        for (Direction direction : Direction.values())
+            if (slide(direction) != this) mask |= 1 << direction.ordinal();
+        return mask;
+    }
+    public boolean gameOver() { return legalMask() == 0; }
 }

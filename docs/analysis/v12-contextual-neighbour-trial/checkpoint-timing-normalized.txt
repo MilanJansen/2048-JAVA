@@ -1,0 +1,1 @@
+Added source checkpoint's 762366 ms to generated checkpoints, matching their retained 3000-game history. Experimental active_ms CSVs remain incremental. Learner payloads verified unchanged.

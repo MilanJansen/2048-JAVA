@@ -1,0 +1,287 @@
+sample,factor,new_minus_old_at_3000,new_minus_old_at_3100,change_in_preference
+19,"Shared estimate",0.000000,0.000000,0.000000
+19,"Relative tile position and equal-tile count",525.848810,596.772274,70.923464
+19,"Relative neighbours",-2680.555097,-2734.234710,-53.679614
+19,"Relative neighbour arrangements",-44.197177,-38.482546,5.714631
+19,"Access to equal tiles",348.844088,367.694649,18.850561
+19,"Relative four-cell lines",236.774260,260.378960,23.604701
+19,"Relative two-by-two patterns",866.333387,896.729524,30.396137
+19,"Space with available directions",405.552696,420.910044,15.357349
+19,"Absolute game stage",0.000000,0.000000,0.000000
+19,"Space created with space remaining",94.636396,99.540706,4.904310
+19,"Points made by this slide",171.532841,168.564723,-2.968118
+19,"Immediate game-over probability",0.000000,0.000000,0.000000
+19,"Preview adjustment",-43.002864,-26.945478,16.057386
+41,"Shared estimate",0.000000,0.000000,0.000000
+41,"Relative tile position and equal-tile count",0.000000,0.000000,0.000000
+41,"Relative neighbours",247.388718,295.388889,48.000171
+41,"Relative neighbour arrangements",-102.553602,-104.354276,-1.800674
+41,"Access to equal tiles",-87.770256,-93.123504,-5.353248
+41,"Relative four-cell lines",3.187494,9.883186,6.695692
+41,"Relative two-by-two patterns",-73.539953,-45.195244,28.344710
+41,"Space with available directions",0.000000,0.000000,0.000000
+41,"Absolute game stage",0.000000,0.000000,0.000000
+41,"Space created with space remaining",0.000000,0.000000,0.000000
+41,"Points made by this slide",0.000000,0.000000,0.000000
+41,"Immediate game-over probability",0.000000,0.000000,0.000000
+41,"Preview adjustment",12.789046,0.000000,-12.789046
+53,"Shared estimate",0.000000,0.000000,0.000000
+53,"Relative tile position and equal-tile count",-1169.925554,-1231.605051,-61.679497
+53,"Relative neighbours",536.162028,555.401391,19.239363
+53,"Relative neighbour arrangements",17.640715,17.122763,-0.517951
+53,"Access to equal tiles",0.267013,1.386345,1.119333
+53,"Relative four-cell lines",31.581592,34.806497,3.224905
+53,"Relative two-by-two patterns",-238.275987,-265.336882,-27.060894
+53,"Space with available directions",0.000000,0.000000,0.000000
+53,"Absolute game stage",0.000000,0.000000,0.000000
+53,"Space created with space remaining",0.000000,0.000000,0.000000
+53,"Points made by this slide",0.000000,0.000000,0.000000
+53,"Immediate game-over probability",0.000000,0.000000,0.000000
+53,"Preview adjustment",802.310160,921.480339,119.170179
+78,"Shared estimate",0.000000,0.000000,0.000000
+78,"Relative tile position and equal-tile count",304.836585,344.437723,39.601138
+78,"Relative neighbours",-244.250885,-255.436572,-11.185687
+78,"Relative neighbour arrangements",33.502769,36.810168,3.307398
+78,"Access to equal tiles",-57.613767,-86.279592,-28.665825
+78,"Relative four-cell lines",-24.655169,-16.866399,7.788770
+78,"Relative two-by-two patterns",43.321328,42.625018,-0.696310
+78,"Space with available directions",0.000000,0.000000,0.000000
+78,"Absolute game stage",0.000000,0.000000,0.000000
+78,"Space created with space remaining",0.000000,0.000000,0.000000
+78,"Points made by this slide",0.000000,0.000000,0.000000
+78,"Immediate game-over probability",0.000000,0.000000,0.000000
+78,"Preview adjustment",-82.420154,-56.740964,25.679189
+85,"Shared estimate",0.000000,0.000000,0.000000
+85,"Relative tile position and equal-tile count",-895.659451,-916.518979,-20.859528
+85,"Relative neighbours",585.339449,635.689542,50.350093
+85,"Relative neighbour arrangements",-254.315908,-275.760054,-21.444147
+85,"Access to equal tiles",58.504270,63.967816,5.463546
+85,"Relative four-cell lines",-48.466566,-53.167374,-4.700808
+85,"Relative two-by-two patterns",-67.477667,-65.794422,1.683246
+85,"Space with available directions",0.000000,0.000000,0.000000
+85,"Absolute game stage",0.000000,0.000000,0.000000
+85,"Space created with space remaining",0.000000,0.000000,0.000000
+85,"Points made by this slide",0.000000,0.000000,0.000000
+85,"Immediate game-over probability",0.000000,0.000000,0.000000
+85,"Preview adjustment",559.326116,615.765706,56.439590
+106,"Shared estimate",0.000000,0.000000,0.000000
+106,"Relative tile position and equal-tile count",0.765926,-58.267737,-59.033663
+106,"Relative neighbours",-54.455228,-9.297273,45.157955
+106,"Relative neighbour arrangements",-162.398480,-182.182448,-19.783968
+106,"Access to equal tiles",-611.159634,-646.411781,-35.252147
+106,"Relative four-cell lines",169.450167,176.928219,7.478052
+106,"Relative two-by-two patterns",149.407630,163.450045,14.042415
+106,"Space with available directions",-514.227240,-555.867354,-41.640114
+106,"Absolute game stage",0.000000,0.000000,0.000000
+106,"Space created with space remaining",997.812234,1034.118423,36.306189
+106,"Points made by this slide",-86.000667,-88.239788,-2.239121
+106,"Immediate game-over probability",0.000000,0.000000,0.000000
+106,"Preview adjustment",1.768341,173.166481,171.398140
+117,"Shared estimate",0.000000,0.000000,0.000000
+117,"Relative tile position and equal-tile count",158.401203,164.437932,6.036729
+117,"Relative neighbours",-1394.767724,-1195.207617,199.560107
+117,"Relative neighbour arrangements",-39.298324,-44.235891,-4.937567
+117,"Access to equal tiles",-16.406979,12.300244,28.707223
+117,"Relative four-cell lines",-39.980442,-53.051833,-13.071391
+117,"Relative two-by-two patterns",57.830923,67.761304,9.930382
+117,"Space with available directions",0.000000,0.000000,0.000000
+117,"Absolute game stage",0.000000,0.000000,0.000000
+117,"Space created with space remaining",0.000000,0.000000,0.000000
+117,"Points made by this slide",0.000000,0.000000,0.000000
+117,"Immediate game-over probability",0.000000,0.000000,0.000000
+117,"Preview adjustment",1242.765932,1063.761795,-179.004137
+139,"Shared estimate",0.000000,0.000000,0.000000
+139,"Relative tile position and equal-tile count",-652.716141,-677.137725,-24.421584
+139,"Relative neighbours",125.868434,137.679406,11.810973
+139,"Relative neighbour arrangements",82.487697,92.865390,10.377693
+139,"Access to equal tiles",-96.148939,-97.292890,-1.143951
+139,"Relative four-cell lines",51.795491,54.972426,3.176936
+139,"Relative two-by-two patterns",-20.256888,-20.737865,-0.480977
+139,"Space with available directions",0.000000,0.000000,0.000000
+139,"Absolute game stage",0.000000,0.000000,0.000000
+139,"Space created with space remaining",0.000000,0.000000,0.000000
+139,"Points made by this slide",0.000000,0.000000,0.000000
+139,"Immediate game-over probability",0.000000,0.000000,0.000000
+139,"Preview adjustment",496.486750,540.209722,43.722971
+145,"Shared estimate",0.000000,0.000000,0.000000
+145,"Relative tile position and equal-tile count",208.641639,211.754972,3.113333
+145,"Relative neighbours",-253.862942,-379.005220,-125.142277
+145,"Relative neighbour arrangements",-94.906285,-106.268555,-11.362270
+145,"Access to equal tiles",112.554833,103.363415,-9.191417
+145,"Relative four-cell lines",33.061848,38.476974,5.415126
+145,"Relative two-by-two patterns",-211.851625,-221.829729,-9.978103
+145,"Space with available directions",0.000000,0.000000,0.000000
+145,"Absolute game stage",0.000000,0.000000,0.000000
+145,"Space created with space remaining",0.000000,0.000000,0.000000
+145,"Points made by this slide",0.000000,0.000000,0.000000
+145,"Immediate game-over probability",0.000000,0.000000,0.000000
+145,"Preview adjustment",198.849962,357.149703,158.299741
+153,"Shared estimate",0.000000,0.000000,0.000000
+153,"Relative tile position and equal-tile count",392.974869,403.217748,10.242879
+153,"Relative neighbours",-224.284196,-235.649767,-11.365572
+153,"Relative neighbour arrangements",3.730985,9.363364,5.632380
+153,"Access to equal tiles",108.551889,115.461547,6.909658
+153,"Relative four-cell lines",-45.779266,-52.222727,-6.443461
+153,"Relative two-by-two patterns",140.066490,152.899882,12.833392
+153,"Space with available directions",0.000000,0.000000,0.000000
+153,"Absolute game stage",0.000000,0.000000,0.000000
+153,"Space created with space remaining",0.000000,0.000000,0.000000
+153,"Points made by this slide",0.000000,0.000000,0.000000
+153,"Immediate game-over probability",0.000000,0.000000,0.000000
+153,"Preview adjustment",-381.373330,-308.115829,73.257501
+164,"Shared estimate",0.000000,0.000000,0.000000
+164,"Relative tile position and equal-tile count",-699.356318,-721.664226,-22.307908
+164,"Relative neighbours",-273.377015,-198.465044,74.911970
+164,"Relative neighbour arrangements",43.636387,52.808972,9.172585
+164,"Access to equal tiles",-194.938886,-214.472684,-19.533799
+164,"Relative four-cell lines",49.287516,49.159238,-0.128278
+164,"Relative two-by-two patterns",-1.014967,0.603503,1.618470
+164,"Space with available directions",0.000000,0.000000,0.000000
+164,"Absolute game stage",0.000000,0.000000,0.000000
+164,"Space created with space remaining",0.000000,0.000000,0.000000
+164,"Points made by this slide",0.000000,0.000000,0.000000
+164,"Immediate game-over probability",0.000000,0.000000,0.000000
+164,"Preview adjustment",1049.208660,1059.371577,10.162917
+169,"Shared estimate",0.000000,0.000000,0.000000
+169,"Relative tile position and equal-tile count",183.885219,191.069159,7.183939
+169,"Relative neighbours",913.158560,900.431791,-12.726770
+169,"Relative neighbour arrangements",-5.597317,-4.369528,1.227789
+169,"Access to equal tiles",384.232847,342.061064,-42.171783
+169,"Relative four-cell lines",-8.153826,-9.801879,-1.648052
+169,"Relative two-by-two patterns",-0.755057,-5.315516,-4.560460
+169,"Space with available directions",0.000000,0.000000,0.000000
+169,"Absolute game stage",0.000000,0.000000,0.000000
+169,"Space created with space remaining",0.000000,0.000000,0.000000
+169,"Points made by this slide",0.000000,0.000000,0.000000
+169,"Immediate game-over probability",0.000000,0.000000,0.000000
+169,"Preview adjustment",-1483.903000,-1411.956371,71.946629
+177,"Shared estimate",0.000000,0.000000,0.000000
+177,"Relative tile position and equal-tile count",0.000000,0.000000,0.000000
+177,"Relative neighbours",247.388718,295.388889,48.000171
+177,"Relative neighbour arrangements",-23.595882,-25.716474,-2.120592
+177,"Access to equal tiles",-45.785306,-43.327511,2.457795
+177,"Relative four-cell lines",94.606505,108.990162,14.383657
+177,"Relative two-by-two patterns",-73.539953,-45.195244,28.344710
+177,"Space with available directions",0.000000,0.000000,0.000000
+177,"Absolute game stage",0.000000,0.000000,0.000000
+177,"Space created with space remaining",0.000000,0.000000,0.000000
+177,"Points made by this slide",0.000000,0.000000,0.000000
+177,"Immediate game-over probability",0.000000,0.000000,0.000000
+177,"Preview adjustment",-202.316765,-179.166588,23.150178
+191,"Shared estimate",0.000000,0.000000,0.000000
+191,"Relative tile position and equal-tile count",125.169030,124.695969,-0.473061
+191,"Relative neighbours",-68.358786,-63.264143,5.094643
+191,"Relative neighbour arrangements",39.923930,36.996654,-2.927276
+191,"Access to equal tiles",237.488705,271.152138,33.663432
+191,"Relative four-cell lines",15.653785,19.578043,3.924258
+191,"Relative two-by-two patterns",49.420327,46.982669,-2.437657
+191,"Space with available directions",0.000000,0.000000,0.000000
+191,"Absolute game stage",0.000000,0.000000,0.000000
+191,"Space created with space remaining",0.000000,0.000000,0.000000
+191,"Points made by this slide",0.000000,0.000000,0.000000
+191,"Immediate game-over probability",0.000000,0.000000,0.000000
+191,"Preview adjustment",-405.801073,-341.878117,63.922955
+197,"Shared estimate",0.000000,0.000000,0.000000
+197,"Relative tile position and equal-tile count",-113.725175,-132.728523,-19.003348
+197,"Relative neighbours",-1159.528100,-1158.285598,1.242502
+197,"Relative neighbour arrangements",-16.345807,-20.646245,-4.300437
+197,"Access to equal tiles",50.572110,52.578899,2.006789
+197,"Relative four-cell lines",42.886748,58.986540,16.099792
+197,"Relative two-by-two patterns",13.104503,23.611436,10.506934
+197,"Space with available directions",0.000000,0.000000,0.000000
+197,"Absolute game stage",0.000000,0.000000,0.000000
+197,"Space created with space remaining",0.000000,0.000000,0.000000
+197,"Points made by this slide",0.000000,0.000000,0.000000
+197,"Immediate game-over probability",0.000000,0.000000,0.000000
+197,"Preview adjustment",1153.920184,1220.559542,66.639358
+204,"Shared estimate",0.000000,0.000000,0.000000
+204,"Relative tile position and equal-tile count",-4.762376,38.486575,43.248951
+204,"Relative neighbours",78.930796,-11.109691,-90.040488
+204,"Relative neighbour arrangements",-76.615189,-77.506063,-0.890874
+204,"Access to equal tiles",333.307771,340.264443,6.956672
+204,"Relative four-cell lines",844.165702,868.558026,24.392324
+204,"Relative two-by-two patterns",46.307142,64.320648,18.013506
+204,"Space with available directions",-405.552696,-420.910044,-15.357349
+204,"Absolute game stage",0.000000,0.000000,0.000000
+204,"Space created with space remaining",-94.636396,-99.540706,-4.904310
+204,"Points made by this slide",187.187831,194.535189,7.347358
+204,"Immediate game-over probability",0.000000,0.000000,0.000000
+204,"Preview adjustment",-932.920940,-875.017912,57.903028
+233,"Shared estimate",0.000000,0.000000,0.000000
+233,"Relative tile position and equal-tile count",-167.477976,-188.244696,-20.766720
+233,"Relative neighbours",-1402.896081,-1318.439766,84.456316
+233,"Relative neighbour arrangements",123.816908,132.675051,8.858143
+233,"Access to equal tiles",-142.468511,-109.934148,32.534363
+233,"Relative four-cell lines",-74.512312,-81.489743,-6.977431
+233,"Relative two-by-two patterns",-70.410612,-69.533858,0.876754
+233,"Space with available directions",0.000000,0.000000,0.000000
+233,"Absolute game stage",0.000000,0.000000,0.000000
+233,"Space created with space remaining",0.000000,0.000000,0.000000
+233,"Points made by this slide",0.000000,0.000000,0.000000
+233,"Immediate game-over probability",0.000000,0.000000,0.000000
+233,"Preview adjustment",1691.118133,1655.747169,-35.370965
+238,"Shared estimate",0.000000,0.000000,0.000000
+238,"Relative tile position and equal-tile count",104.438135,124.531264,20.093129
+238,"Relative neighbours",707.136549,734.675447,27.538898
+238,"Relative neighbour arrangements",-142.596015,-144.983673,-2.387657
+238,"Access to equal tiles",-361.045676,-369.060636,-8.014960
+238,"Relative four-cell lines",57.630687,67.695118,10.064432
+238,"Relative two-by-two patterns",-285.331509,-288.231913,-2.900404
+238,"Space with available directions",0.000000,0.000000,0.000000
+238,"Absolute game stage",0.000000,0.000000,0.000000
+238,"Space created with space remaining",0.000000,0.000000,0.000000
+238,"Points made by this slide",0.000000,0.000000,0.000000
+238,"Immediate game-over probability",0.000000,0.000000,0.000000
+238,"Preview adjustment",-160.425848,-65.943293,94.482555
+240,"Shared estimate",0.000000,0.000000,0.000000
+240,"Relative tile position and equal-tile count",-663.610126,-674.513914,-10.903789
+240,"Relative neighbours",333.313342,358.999900,25.686558
+240,"Relative neighbour arrangements",2.188167,5.515510,3.327343
+240,"Access to equal tiles",-52.246868,-52.056157,0.190710
+240,"Relative four-cell lines",-47.413961,-52.614792,-5.200830
+240,"Relative two-by-two patterns",-236.946969,-226.251983,10.694986
+240,"Space with available directions",0.000000,0.000000,0.000000
+240,"Absolute game stage",0.000000,0.000000,0.000000
+240,"Space created with space remaining",0.000000,0.000000,0.000000
+240,"Points made by this slide",0.000000,0.000000,0.000000
+240,"Immediate game-over probability",0.000000,0.000000,0.000000
+240,"Preview adjustment",625.463687,641.099030,15.635343
+244,"Shared estimate",0.000000,0.000000,0.000000
+244,"Relative tile position and equal-tile count",14.667778,17.366879,2.699101
+244,"Relative neighbours",739.711778,594.294952,-145.416826
+244,"Relative neighbour arrangements",-56.930610,-62.919119,-5.988510
+244,"Access to equal tiles",192.960352,134.059947,-58.900405
+244,"Relative four-cell lines",-152.604815,-156.038966,-3.434151
+244,"Relative two-by-two patterns",60.560477,72.601586,12.041110
+244,"Space with available directions",0.000000,0.000000,0.000000
+244,"Absolute game stage",0.000000,0.000000,0.000000
+244,"Space created with space remaining",0.000000,0.000000,0.000000
+244,"Points made by this slide",0.000000,0.000000,0.000000
+244,"Immediate game-over probability",0.000000,0.000000,0.000000
+244,"Preview adjustment",-868.362688,-445.611943,422.750745
+246,"Shared estimate",0.000000,0.000000,0.000000
+246,"Relative tile position and equal-tile count",-349.245386,-360.255282,-11.009896
+246,"Relative neighbours",325.468115,389.863508,64.395393
+246,"Relative neighbour arrangements",68.890484,74.100439,5.209955
+246,"Access to equal tiles",36.981123,40.078953,3.097830
+246,"Relative four-cell lines",-23.426241,-25.293137,-1.866895
+246,"Relative two-by-two patterns",-125.793386,-119.699515,6.093872
+246,"Space with available directions",0.000000,0.000000,0.000000
+246,"Absolute game stage",0.000000,0.000000,0.000000
+246,"Space created with space remaining",0.000000,0.000000,0.000000
+246,"Points made by this slide",0.000000,0.000000,0.000000
+246,"Immediate game-over probability",0.000000,0.000000,0.000000
+246,"Preview adjustment",65.478898,1.277287,-64.201611
+251,"Shared estimate",0.000000,0.000000,0.000000
+251,"Relative tile position and equal-tile count",0.000000,0.000000,0.000000
+251,"Relative neighbours",-124.779272,-24.468670,100.310602
+251,"Relative neighbour arrangements",12.461658,20.748963,8.287305
+251,"Access to equal tiles",103.749719,46.878842,-56.870878
+251,"Relative four-cell lines",72.691934,77.675229,4.983296
+251,"Relative two-by-two patterns",-31.111079,-29.497648,1.613431
+251,"Space with available directions",0.000000,0.000000,0.000000
+251,"Absolute game stage",0.000000,0.000000,0.000000
+251,"Space created with space remaining",0.000000,0.000000,0.000000
+251,"Points made by this slide",0.000000,0.000000,0.000000
+251,"Immediate game-over probability",0.000000,0.000000,0.000000
+251,"Preview adjustment",-48.049603,-71.596114,-23.546511

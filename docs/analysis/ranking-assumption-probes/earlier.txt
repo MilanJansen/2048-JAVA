@@ -1,0 +1,2 @@
+earlier: 64 games, mean 11471.063, below 5000 9. Screening only; no training, no promotion based on this small reused-across-variants seed set.
+Source checkpoint unchanged; no production changes.
