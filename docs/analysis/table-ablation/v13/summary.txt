@@ -1,0 +1,16 @@
+Model /tmp/m/v13-1000.model SHA256 5df8d5a0b12a4cf43791cafa2e4466cbbbd72ea8ba1a29f69d45ccea876ba89a
+Seed-stream initializer 202612081946; 200 identical fresh seeds per arm; greedy frozen play.
+Learner: relative relationship learner (v13; shared base + tile-size effects; combination adjustments; spawn-checked two-slide preview); training games 1000
+Entries per family (s = size coefficient): {0=1, 1=144, 10=1, 11=4, 12=1911, 12s=1911, 1s=144, 2=493, 2s=493, 3=37376, 3s=37376, 4=100, 4s=100, 5=9400, 5s=9400, 6=2998, 6s=2998, 7=46, 8=1, 9=72}
+unchanged      []                     mean     4388 +/-   339; median    3812; below 5000 130; removed 0 entries; 11 s
+no-patterns    [5, 6]                 mean     4382 +/-   341; median    3810; below 5000 138; removed 24796 entries; 9 s
+no-transition  [11, 9, 10]            mean     3764 +/-   292; median    3362; below 5000 156; removed 77 entries; 9 s
+no-size        [size]                 mean     5267 +/-   401; median    4874; below 5000 109; removed 52422 entries; 10 s
+no-preview     [preview]              mean     4061 +/-   302; median    3432; below 5000 132; removed 0 entries; 10 s
+no-neighbours  [12, 2, 3]             mean     1619 +/-   121; median    1470; below 5000 200; removed 79560 entries; 4 s
+Paired no-patterns minus unchanged: -6 +/- 464
+Paired no-transition minus unchanged: -625 +/- 435
+Paired no-size minus unchanged: 879 +/- 519
+Paired no-preview minus unchanged: -327 +/- 489
+Paired no-neighbours minus unchanged: -2769 +/- 381
+Source checkpoint unchanged after run.

@@ -1,0 +1,22 @@
+Model /tmp/m/v8-1000.model SHA256 5ddae80f44ab347865f970b1179483c34a57036f05ed5a9b11af97c10db02653
+Seed-stream initializer 202612081946; 200 identical fresh seeds per arm; greedy frozen play.
+Learner: interpretable learner with lightweight preview (v8); training games 1000
+Entries per family (s = size coefficient): {1=33, 2=33, 3=30324, 4=330, 5=15127, 6=12798, 7=14906, 8=6871}
+unchanged      []                     mean    12377 +/-   673; median   12804; below 5000   8; removed 0 entries; 24 s
+no-patterns    [6, 7, 8]              mean    12610 +/-   857; median   12456; below 5000   9; removed 34575 entries; 23 s
+no-exact-patterns [6, 8]                 mean    12084 +/-   728; median   12242; below 5000   8; removed 19669 entries; 22 s
+no-relative-lines [7]                    mean    12529 +/-   717; median   12480; below 5000   7; removed 14906 entries; 23 s
+no-movement    [4, 5]                 mean    12941 +/-   778; median   12868; below 5000   7; removed 15457 entries; 24 s
+no-neighbour-rings [3]                    mean    13080 +/-   750; median   13888; below 5000   4; removed 30324 entries; 23 s
+no-positions   [1, 2]                 mean    12101 +/-   648; median   12356; below 5000   9; removed 66 entries; 22 s
+no-preview     [preview]              mean    11477 +/-   740; median   12060; below 5000  13; removed 0 entries; 21 s
+no-facts       [facts]                mean     3923 +/-   433; median    3142; below 5000 120; removed 0 entries; 8 s
+Paired no-patterns minus unchanged: 233 +/- 1106
+Paired no-exact-patterns minus unchanged: -293 +/- 956
+Paired no-relative-lines minus unchanged: 153 +/- 995
+Paired no-movement minus unchanged: 564 +/- 1041
+Paired no-neighbour-rings minus unchanged: 703 +/- 997
+Paired no-positions minus unchanged: -276 +/- 931
+Paired no-preview minus unchanged: -900 +/- 921
+Paired no-facts minus unchanged: -8453 +/- 777
+Source checkpoint unchanged after run.
