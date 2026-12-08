@@ -57,11 +57,14 @@ public final class Workbench extends JPanel {
     private final JLabel modelLabel = Theme.label("Random baseline - load a model to watch learned play", 16, Theme.INK);
     private final JLabel playScore = metricValue("0"), playTile = metricValue("2");
     private final JLabel playStatus = Theme.label("Paused", 13, Theme.MUTED);
-    private final JLabel[] predictions = new JLabel[4];
+    private final MoveOverviewPanel overview = new MoveOverviewPanel();
+    private static final int[] DELAYS = {2000, 1000, 500, 250, 120, 60, 25, 8, 1};
+    private int speedLevel = 3;
+    private final JLabel speedLabel = new JLabel();
+    private final JButton slower = new JButton("Slower"), faster = new JButton("Faster"), toEnd = new JButton("Play to end");
     private final JSpinner playSeed = new JSpinner(new SpinnerNumberModel((Number) 2026L, Long.MIN_VALUE, Long.MAX_VALUE, 1L));
     private final JButton play = new JButton("Play"), pause = new JButton("Pause"), step = new JButton("Step"), reset = new JButton("New game");
-    private final JSlider speed = new JSlider(40, 1000, 300);
-    private final Timer timer = new Timer(300, e -> takeStep());
+    private final Timer timer = new Timer(DELAYS[3], e -> takeStep());
     private RandomSource spawnRandom = new RandomSource(2026), actionRandom = new RandomSource(2026 ^ 91);
     private Board board = Board.start(spawnRandom);
     private final BoardView boardView = new BoardView(board);
@@ -101,7 +104,9 @@ public final class Workbench extends JPanel {
         browseModel.addActionListener(e -> { Path selected = chooseModel(); if (selected != null) loadForWatching(selected); });
         play.addActionListener(e -> { if (!board.gameOver()) { timer.start(); playStatus.setText("Playing"); } });
         pause.addActionListener(e -> { timer.stop(); updateBoard(); }); step.addActionListener(e -> { timer.stop(); takeStep(); });
-        reset.addActionListener(e -> newGame()); speed.addChangeListener(e -> timer.setDelay(speed.getValue()));
+        reset.addActionListener(e -> newGame());
+        slower.addActionListener(e -> setSpeed(speedLevel - 1)); faster.addActionListener(e -> setSpeed(speedLevel + 1));
+        toEnd.addActionListener(e -> playToEnd()); setSpeed(speedLevel);
         updateBoard();
     }
 
@@ -117,7 +122,7 @@ public final class Workbench extends JPanel {
         controls.add(seed); controls.add(randomSeed);
         controls.add(learnerKind);
         controls.add(start); controls.add(resume); controls.add(stop);
-        start.setToolTipText("Start an untrained version-10 interpretable model with bounded outcome feedback. All learned values start at zero.");
+        start.setToolTipText("Start an untrained v14 interpretable model: named board facts and exact-value patterns, learning after every move. All learned values start at zero.");
         JPanel paths = new JPanel(new BorderLayout(8, 0)); paths.add(new JLabel("New run folder"), BorderLayout.WEST); paths.add(folder);
         JPanel reviewControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
         reviewEnabled.setToolTipText("Save outcome comparisons for the Game reviews tab. Stable learning still uses completed trajectories when this is off.");
@@ -125,7 +130,7 @@ public final class Workbench extends JPanel {
         upgrade.setToolTipText("Preserve the earlier v6/v7-to-v8 upgrade workflow. For the new version 10, use Start new run.");
         upgradeEvents.setToolTipText("Fork a v8 model with direct event targets and exploration-safe preparation sequences. Calibration improved in testing; playing-strength improvement is not yet proven.");
         reviewControls.add(reviewEnabled); reviewControls.add(continueReviews); reviewControls.add(upgradeEvents); reviewControls.add(upgrade);
-        reviewControls.add(Theme.label("New runs: v13 relative + size ranking", 12, Theme.MUTED)); paths.add(reviewControls, BorderLayout.SOUTH);
+        reviewControls.add(Theme.label("New runs: v14 (learns after every move)", 12, Theme.MUTED)); paths.add(reviewControls, BorderLayout.SOUTH);
         top.add(controls, BorderLayout.NORTH); top.add(paths, BorderLayout.CENTER);
         JPanel metrics = new JPanel(new GridLayout(1, 4, 12, 0));
         metrics.add(metric("GAMES TRAINED", totalValue)); metrics.add(metric("LAST 100 AVERAGE", averageValue));
@@ -147,9 +152,9 @@ public final class Workbench extends JPanel {
         distributionCard.add(distributionMode, BorderLayout.NORTH);
         distributionCard.add(distribution); distributionCard.setPreferredSize(new Dimension(320, 190)); bottom.add(distributionCard, BorderLayout.EAST);
         middle.add(bottom, BorderLayout.SOUTH);
-        knowledgeViews.addTab("Learned factors",rankings); knowledgeViews.addTab("Example boards",insights);
+        knowledgeViews.addTab("Overview",rankings.overview(() -> knowledgeViews.setSelectedIndex(1))); knowledgeViews.addTab("Learned factors",rankings); knowledgeViews.addTab("Example boards",insights);
         JTextArea learningGuide = ExplanationPanel.textArea(); learningGuide.setBorder(new EmptyBorder(18,20,18,20));
-        learningGuide.setText("NEW V13 MODELS\n\n" + learning.RankingCatalog.SIZED_GUIDE + "\n\nV12 MODELS\n\n" + learning.RankingCatalog.RELATIVE_GUIDE + "\n\nEARLIER MODELS\n\n" + learning.RankingCatalog.GUIDE
+        learningGuide.setText("NEW V14 MODELS\n\n" + learning.RankingCatalog.ONLINE_GUIDE + "\n\nV13 MODELS\n\n" + learning.RankingCatalog.SIZED_GUIDE + "\n\nV12 MODELS\n\n" + learning.RankingCatalog.RELATIVE_GUIDE + "\n\nEARLIER MODELS\n\n" + learning.RankingCatalog.GUIDE
                 + "\n\nHOW TO READ THE VALUES\n\n" + learning.RankingCatalog.UNITS
                 + "\n\nHOW MUCH SUPPORT A VALUE HAS\n\n" + learning.RankingCatalog.EXPOSURE
                 + "\n\nWHY A CORNER PREFERENCE MAY NOT WIN\n\nV12 uses one relative-position term with equal-tile context; earlier summaries combine two position terms. The same move can also change neighbours, empty cells, "
@@ -184,17 +189,16 @@ public final class Workbench extends JPanel {
         JPanel below = new JPanel(new BorderLayout(0, 8));
         JPanel scores = new JPanel(new GridLayout(1, 2, 12, 0));
         scores.add(metric("SCORE", playScore)); scores.add(metric("HIGHEST TILE", playTile)); below.add(scores, BorderLayout.NORTH);
-        JPanel estimates = new JPanel(new GridLayout(2, 2, 10, 8));
-        for (int a = 0; a < 4; a++) { predictions[a] = Theme.label("", 13, Theme.MUTED); estimates.add(predictions[a]); }
-        below.add(estimates); below.add(playStatus, BorderLayout.SOUTH); current.add(below, BorderLayout.SOUTH);
+        below.add(overview); below.add(playStatus, BorderLayout.SOUTH); current.add(below, BorderLayout.SOUTH);
         current.setMinimumSize(new Dimension(340, 400));
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, current, explanation);
         split.setResizeWeight(.4); split.setDividerLocation(440); split.setBorder(BorderFactory.createEmptyBorder());
         content.add(split);
         JPanel playback = Theme.card(); JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 7, 0)); buttons.setBackground(Color.WHITE);
-        buttons.add(play); buttons.add(pause); buttons.add(step); buttons.add(reset); buttons.add(new JLabel("Move delay"));
-        speed.setBackground(Color.WHITE); speed.setPreferredSize(new Dimension(130, 32)); buttons.add(speed);
-        JLabel delay = new JLabel("300 ms"); speed.addChangeListener(e -> delay.setText(speed.getValue() + " ms")); buttons.add(delay);
+        buttons.add(play); buttons.add(pause); buttons.add(step); buttons.add(reset);
+        slower.setToolTipText("Longer pause between moves"); faster.setToolTipText("Shorter pause between moves");
+        toEnd.setToolTipText("Play the rest of this game at once, then show the final position");
+        buttons.add(slower); buttons.add(speedLabel); buttons.add(faster); buttons.add(toEnd);
         buttons.add(new JLabel("Game seed")); playSeed.setPreferredSize(new Dimension(105, 28)); buttons.add(playSeed);
         playback.add(buttons); content.add(playback, BorderLayout.SOUTH);
         return content;
@@ -371,13 +375,13 @@ public final class Workbench extends JPanel {
         diagnostics.setData(state.games, state.trainingMillis, state.learner.steps(), state.learner.outcomeStatus());
         details.setText(String.format("%,d moves observed   |   %,d learning updates   |   %d sessions   |   Seed %d",
                 state.learner.steps(), state.learner.updates(), state.session, state.seed));
-        watched = state.learner; modelLabel.setText(state.learner.learningMethod() + " - " + state.games.size() + " games"); updateBoard();
+        watched = state.learner; overview.resetGame(); modelLabel.setText(state.learner.learningMethod() + " - " + state.games.size() + " games"); updateBoard();
         status.setText("Saved run - " + state.games.size() + " games across " + state.session + " sessions");
         progress.setMaximum(Math.max(1, state.games.size())); progress.setValue(state.games.size());
     }
     public void previewWatch() { tabs.setSelectedIndex(1); for (int i = 0; i < 60 && !board.gameOver(); i++) takeStep(); }
     public void previewInsights() { tabs.setSelectedIndex(0); resultViews.setSelectedIndex(1); }
-    public void previewExampleInsights() { previewInsights(); knowledgeViews.setSelectedIndex(1); }
+    public void previewExampleInsights() { previewInsights(); knowledgeViews.setSelectedIndex(2); }
     public void previewReviews() { tabs.setSelectedIndex(0); resultViews.setSelectedIndex(2); }
     private void showRankings(TrainingState state) {
         rankings.setData(state.learner.rankings(),"Snapshot after " + String.format(java.util.Locale.ROOT,"%,d",state.games.size()) + " games — " + state.learner.learningMethod());
@@ -395,13 +399,28 @@ public final class Workbench extends JPanel {
             var g = history.get(i); tableModel.addRow(new Object[]{g.game(), g.session(), g.score(), g.maxTile(), g.moves(), String.format("%.2f%%", g.epsilon() * 100), g.explorationReport().group().toString(), g.explorationReport().recorded() ? g.explorationReport().deviations() : null});
         }
     }
+    private void setSpeed(int level) {
+        speedLevel = Math.max(0, Math.min(DELAYS.length - 1, level)); timer.setDelay(DELAYS[speedLevel]);
+        int delay = DELAYS[speedLevel];
+        speedLabel.setText(delay >= 1000 ? String.format(java.util.Locale.ROOT, "%.0f s per move", delay / 1000.0)
+                : delay <= 1 ? "as fast as possible" : delay + " ms per move");
+        slower.setEnabled(speedLevel > 0); faster.setEnabled(speedLevel < DELAYS.length - 1);
+    }
+    /** Explanations are recalculated only when someone can read them. */
+    private boolean fastPlayback() { return timer.isRunning() && DELAYS[speedLevel] < 120; }
+    private void playToEnd() {
+        timer.stop();
+        while (!board.gameOver()) { int action = pendingAction(); overview.recordDecision(board, watched, action); board = board.step(Direction.at(action), spawnRandom); }
+        updateBoard();
+    }
     private void newGame() {
-        timer.stop(); long seed = ((Number) playSeed.getValue()).longValue();
+        timer.stop(); overview.resetGame(); long seed = ((Number) playSeed.getValue()).longValue();
         spawnRandom = new RandomSource(seed); actionRandom = new RandomSource(seed ^ 91); board = Board.start(spawnRandom); updateBoard();
     }
     private void takeStep() {
         if (board.gameOver()) { timer.stop(); updateBoard(); return; }
         int action = pendingAction();
+        overview.recordDecision(board, watched, action);
         board = board.step(Direction.at(action), spawnRandom); if (board.gameOver()) timer.stop(); updateBoard();
     }
     private int pendingAction() {
@@ -415,13 +434,8 @@ public final class Workbench extends JPanel {
     private void updateBoard() {
         boardView.setBoard(board); playScore.setText(String.format("%,d", board.score())); playTile.setText(String.format("%,d", board.maxTile()));
         int mask = board.legalMask(), best = pendingAction();
-        explanation.showDecision(board, watched, best);
-        double[] values = watched == null ? new double[4] : watched.predictions(board);
-        for (int a = 0; a < 4; a++) {
-            boolean legal = (mask & (1 << a)) != 0;
-            predictions[a].setText(String.format("%s   %s%s", Direction.at(a), !legal ? "Unavailable" : watched == null ? "Random" : String.format("%,.0f", values[a]), a == best ? "   < next move" : ""));
-            predictions[a].setForeground(a == best ? Theme.TEAL : Theme.MUTED);
-        }
+        if (!fastPlayback() || board.gameOver()) explanation.showDecision(board, watched, best);
+        overview.show(board, watched, best);
         playStatus.setText(board.gameOver() ? "Game over - no legal moves. " + board.moves() + " moves." : (timer.isRunning() ? "Playing" : "Paused") + " - " + board.moves() + " moves");
         play.setEnabled(!board.gameOver()); step.setEnabled(!board.gameOver());
     }
@@ -431,7 +445,7 @@ public final class Workbench extends JPanel {
     }
     public static void show(Path checkpoint) {
         Theme.install();
-        Workbench panel = new Workbench(); JFrame frame = new JFrame("2048 Learning Lab - v11"); panel.window = frame;
+        Workbench panel = new Workbench(); JFrame frame = new JFrame("2048 Learning Lab"); panel.window = frame;
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE); frame.setContentPane(panel);
         frame.setSize(1300, 920); frame.setMinimumSize(new Dimension(1120, 820)); frame.setLocationRelativeTo(null);
         frame.addWindowListener(new WindowAdapter() {

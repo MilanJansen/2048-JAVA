@@ -41,6 +41,8 @@ public final class AdditiveModel {
     public AdditiveModel() { this(new BoardFacts.Cache()); }
     AdditiveModel(BoardFacts.Cache cache) { this.cache = cache; }
     public long updates() { return updates; }
+    /** Live weight array for the online (v14) learner, which owns its own step-size state. */
+    double[] weightArray() { return weights; }
     BoardFacts.Action facts(byte[] cells, int action) { return cache.get(cells, action); }
     public static int parameters() { return SIZE; }
     public void copyWeightsFrom(AdditiveModel source) { System.arraycopy(source.weights, 0, weights, 0, SIZE); }

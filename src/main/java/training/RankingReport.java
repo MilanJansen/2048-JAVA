@@ -16,7 +16,8 @@ public final class RankingReport {
             out.write("# What this model ranks\n\n" + provenance + "\n\n" + catalog.method() + "\n\n");
             boolean relative = catalog.factors().stream().anyMatch(f -> f.name().equals("Relative position: unique or tied tiles"));
             boolean sized = catalog.factors().stream().anyMatch(f -> f.name().equals("Relative position — base"));
-            out.write((sized ? RankingCatalog.SIZED_GUIDE : relative ? RankingCatalog.RELATIVE_GUIDE : RankingCatalog.GUIDE) + "\n\n" + RankingCatalog.UNITS + "\n\n" + RankingCatalog.EXPOSURE + "\n\n");
+            boolean online = catalog.method().contains("(v14");
+            out.write((online ? RankingCatalog.ONLINE_GUIDE : sized ? RankingCatalog.SIZED_GUIDE : relative ? RankingCatalog.RELATIVE_GUIDE : RankingCatalog.GUIDE) + "\n\n" + RankingCatalog.UNITS + "\n\n" + RankingCatalog.EXPOSURE + "\n\n");
             out.write("## Readable comparisons\n\nThese compare exact stored contributions, holding the stated context fixed. They do not compare complete boards.\n\n");
             out.write("| Factor and context | Selected value | Reference | Difference in model points | Minimum recorded exposure across compared values |\n| --- | --- | --- | ---: | ---: |\n");
             for (var f : catalog.factors()) {

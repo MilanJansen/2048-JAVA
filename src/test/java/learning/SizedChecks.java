@@ -127,7 +127,7 @@ public final class SizedChecks {
         check(catalog.factors().get(1).unit().contains("per 256"),"Size coefficients have explicit multiplier units");
         Path report=root.resolve("v13-rankings.md");RankingReport.write(report,catalog,"Synthetic regression fixture; not trained results");
         check(Files.readString(report).contains("two numbers per relationship"),"Export explains V13 coefficients");
-        var state=new TrainingState(42,100,2);check(state.learner.sizeAwareLearning(),"New runs default to V13");
+        var state=new TrainingState(42,100,2);check(state.learner.onlineLearning(),"New runs default to V14");state.learner=Learner.version13ForCompatibility(42);check(state.learner.sizeAwareLearning(),"The v13 constructor keeps V13");
         Path checkpoint=root.resolve("v13.model");Checkpoint.save(checkpoint,state);
         check(Checkpoint.load(checkpoint).learner.sizeAwareLearning(),"Full checkpoint restores V13");
         var old=new TrainingState(42,100,2);old.learner=Learner.version12ForCompatibility(42);Path legacy=root.resolve("v12-preserved.model");Checkpoint.save(legacy,old);

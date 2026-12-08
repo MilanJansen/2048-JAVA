@@ -16,6 +16,10 @@ public final class RelationalModel {
         }
     }
     static final class Cache {
+        /** Lean vocabulary (v14): omits neighbour rings, tile movement, neighbour changes and relative lines. */
+        final boolean lean;
+        Cache() { this(LEAN); }
+        Cache(boolean lean) { this.lean = lean; }
         final Map<Key, Features> actions = new LinkedHashMap<>(2048, .75f, true) {
             @Override protected boolean removeEldestEntry(Map.Entry<Key, Features> entry) { return size() > 2048; }
         };
@@ -23,7 +27,7 @@ public final class RelationalModel {
             Key key = new Key(cells, action);
             Features result = actions.get(key);
             if (result == null) {
-                result = extract(Board.fromCells(cells), Direction.at(action), false);
+                result = extract(Board.fromCells(cells), Direction.at(action), false, lean);
                 actions.put(new Key(cells.clone(), action), result);
             }
             return result;
@@ -63,6 +67,13 @@ public final class RelationalModel {
     public RelationalModel() { this(new Cache()); }
     RelationalModel(Cache cache) { this.cache = cache; }
     public int parameters() { return table.size(); }
+    boolean lean() { return cache.lean; }
+    /** Online (v14) update of one entry; creates it when absent. */
+    void addWeight(long key, double change) {
+        Entry entry = table.get(key);
+        if (entry == null) { if (table.size() >= MAX_ENTRIES) return; entry = new Entry(0, 0); table.put(key, entry); }
+        entry.weight += change; entry.exposure++;
+    }
     private RankingCatalog.Entry ranking(String label, long... keys) {
         double points = 0, support = Double.POSITIVE_INFINITY;
         for (long key : keys) { Entry e = table.get(key); points += e == null ? 0 : e.weight * Learner.SCORE_SCALE; support = Math.min(support, e == null ? 0 : e.exposure); }
@@ -80,6 +91,7 @@ public final class RelationalModel {
                 "Sum of the relative-largest position term and the absolute tile-size position term, for one largest tile (possibly tied). "
                 + "The difference isolates these two terms. Neighbours, movement, cell-specific values and other patterns can change the full move ranking.",
                 List.copyOf(sizes), positions::get, 10, 1));
+        if (!cache.lean) {
         into.add(RankingCatalog.fixed("Largest tile: stay in a corner or move away", BoardFacts.Group.MOVEMENT.label,
                 "One movement term for a largest tile starting in a corner, without merging. Compare location and travel distance together. Other resulting-board terms are separate.",
                 List.of(ranking("Stay in this corner",key(4, motion(0,2,2,false) << 2)),
@@ -96,6 +108,7 @@ public final class RelationalModel {
                 "One neighbour-change term. The tile is largest before moving, starts in a corner and does not merge; it has exactly one neighbour one stage smaller before the move. "
                 + "The chosen context fixes its destination type. Other neighbours and other factor contributions are separate.",
                 List.of("Destination is a corner; no merge","Destination is an edge; no merge"),neighbourChanges::get,0,0));
+        }
 
         // Copy primitive data once. Large pattern descriptions are decoded only for rows being read.
         long[] keys = table.keySet().stream().mapToLong(Long::longValue).sorted().toArray();
@@ -106,6 +119,7 @@ public final class RelationalModel {
         for (int family = 1, cursor = 0; family <= 8; family++) {
             int start = cursor; while (cursor < keys.length && keys[cursor] >>> 56 == family) cursor++;
             int from = start, count = cursor - start;
+            if (cache.lean && leanFamily(family)) continue;
             List<RankingCatalog.Entry> entries = rankingSlice(keys,values,exposures,from,count);
             into.add(new RankingCatalog.Factor(names[family-1] + " — all stored entries", "Detailed relationship tables",
                     count + " stored entries. Each value contributes once per matching tile or pattern; a move can activate several entries. "
@@ -201,11 +215,11 @@ public final class RelationalModel {
         }
     }
     public List<AdditiveModel.Contribution> explain(Board before, Direction direction) {
-        Features facts = extract(before, direction, true);
+        Features facts = extract(before, direction, true, cache.lean);
         double[] sums = new double[SLOTS];
         for (int i = 0; i < facts.keys.length; i++) sums[facts.slots[i]] += weight(facts.keys[i]);
         List<AdditiveModel.Contribution> result = new ArrayList<>();
-        for (int slot = 0; slot < SLOTS; slot++) result.add(new AdditiveModel.Contribution(
+        for (int slot = 0; slot < SLOTS; slot++) if (!cache.lean || !leanSlot(slot)) result.add(new AdditiveModel.Contribution(
                 name(slot), group(slot), facts.observations[slot], sums[slot] * Learner.SCORE_SCALE));
         return List.copyOf(result);
     }
@@ -229,10 +243,11 @@ public final class RelationalModel {
         return BoardFacts.Group.LINES;
     }
     private static long key(int family, long data) { return ((long) family << 56) | data; }
-    /** Experiment switch (-Dlab.lean=true): omit neighbour rings, movement, neighbour changes and relative lines. Not persisted. */
+    /** Experiment default for caches built without an explicit vocabulary (-Dlab.lean=true). */
     static final boolean LEAN = Boolean.getBoolean("lab.lean");
+    static boolean leanFamily(int family) { return family == 3 || family == 4 || family == 5 || family == 7; }
+    static boolean leanSlot(int slot) { return slot >= 16 && slot < 64 || slot >= 72 && slot < 80; }
     private static void emit(List<Long> keys, List<Integer> slots, int slot, int family, long data) {
-        if (LEAN && (family == 3 || family == 4 || family == 5 || family == 7)) return;
         keys.add(key(family, data)); slots.add(slot);
     }
     private static int max(byte[] cells) { int max = 0; for (byte cell : cells) max = Math.max(max, cell); return max; }
@@ -271,6 +286,13 @@ public final class RelationalModel {
     private static String relation(int encoded) {
         return encoded == 127 ? "border" : encoded == 0 ? "empty" : encoded == 62 ? "equal value"
                 : (encoded - 62) + " stage(s) relative to this tile";
+    }
+    private static Features extract(Board before, Direction direction, boolean describe, boolean lean) {
+        Features full = extract(before, direction, describe);
+        if (!lean) return full;
+        List<Long> keys = new ArrayList<>(full.keys.length); List<Integer> slots = new ArrayList<>(full.keys.length);
+        for (int i = 0; i < full.keys.length; i++) if (!leanFamily((int) (full.keys[i] >>> 56))) { keys.add(full.keys[i]); slots.add(full.slots[i]); }
+        return new Features(keys, slots, full.observations);
     }
     private static Features extract(Board before, Direction direction, boolean describe) {
         Board.MoveOutcome outcome = before.analyze(direction);

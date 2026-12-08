@@ -48,12 +48,16 @@ public final class ResultsExport {
             out.write("Moves observed: " + state.learner.steps() + "\nLearning updates: " + state.learner.updates() + "\n");
             out.write("Objective: undiscounted official score increases; play until no legal moves.\n");
             out.write("Learner: " + state.learner.kind() + "; " + state.learner.learningMethod() + "; legal exploration.\n");
-            if (state.learner.stableLearning()) {
+            if (state.learner.onlineLearning()) {
+                out.write("Version 14: " + RankingCatalog.ONLINE_GUIDE + "\n");
+                out.write("Pattern tables: " + state.learner.relationalParameters() + " learned entries. Updates: " + state.learner.updates() + " (one per real move).\n");
+                out.write(state.learner.outcomeStatus() + "\n");
+            } else if (state.learner.stableLearning()) {
                 out.write("Replay memory: " + state.learner.replaySize() + " recent transitions; "
                         + state.learner.lifetimeReplaySize() + " lifetime-reservoir transitions; "
                         + state.learner.experiencesSeen() + " transitions observed by the reservoir.\n");
                 out.write("Targets: official one-move score plus a delayed continuation estimate. Updates use mixed-game batches and activation-based learning rates.\n");
-                if (state.learner.currentLearning()) out.write((state.learner.relativeLearning() ? "Version 12: " : state.learner.eventReplayRevision() ? "Version 11: " : state.learner.boundedScoreFeedback() ? "Version 10: " : state.learner.scoreFeedbackLearning() ? "Version 9: " : "Version 8: ") + state.learner.options() + "\n"
+                if (state.learner.currentLearning()) out.write((state.learner.sizeAwareLearning() ? "Version 13: " : state.learner.relativeLearning() ? "Version 12: " : state.learner.eventReplayRevision() ? "Version 11: " : state.learner.boundedScoreFeedback() ? "Version 10: " : state.learner.scoreFeedbackLearning() ? "Version 9: " : "Version 8: ") + state.learner.options() + "\n"
                         + "Two sequence slots per 32-example batch; at most 16 moves. Event sampling mixes recent trajectories and lifetime windows, stratified by score scale and prediction-error sign.\n"
                         + "New preview observations have learned contributions. Only actual score transitions supply rewards. No spawn-averaged targets.\n"
                         + "Current exploration schedule after warmup: 70% none, 15% light, 15% later individual random choices. Occasional pairs are possible; a third consecutive exploratory move is blocked. Unused budgets are not forced. Actual move-weighted rates are in games.csv.\n");

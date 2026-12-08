@@ -108,7 +108,7 @@ public final class RelativeChecks {
         var trust=snapshot.factors().get(snapshot.factors().size()-1);check(trust.unit().equals("percentage points"),"Trust values have percentage units, not score units");
         Path report=root.resolve("v12-rankings.md");RankingReport.write(report,snapshot,"Numerical test fixture, not training results");
         check(Files.readString(report).contains("one relative-position term"),"V12 report explains its own coefficients");
-        Learner learner=new Learner(1891);check(learner.relativeLearning()&&!learner.observedReturnLearning(),"New runs use relative V12 with v11 replay");
+        Learner learner=Learner.version13ForCompatibility(1891);check(learner.relativeLearning()&&!learner.observedReturnLearning(),"The v13 constructor uses relative learning with v11 replay");
         byte[] stored=bytes(learner);var loaded=Learner.read(new DataInputStream(new ByteArrayInputStream(stored)));
         check(Arrays.equals(stored,bytes(loaded)),"New learner payload round-trips exactly");
         return checks;

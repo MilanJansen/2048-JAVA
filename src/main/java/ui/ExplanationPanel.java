@@ -37,7 +37,7 @@ public final class ExplanationPanel extends JPanel {
         previews.setBackground(Color.WHITE); choices.add(previews); heading.add(choices); heading.add(estimates);
         top.add(heading, BorderLayout.NORTH);
         JScrollPane narrativeScroll = new JScrollPane(narrative); narrativeScroll.setBorder(BorderFactory.createEmptyBorder());
-        narrativeScroll.setPreferredSize(new Dimension(400, 72)); top.add(narrativeScroll);
+        narrativeScroll.setPreferredSize(new Dimension(400, 110)); top.add(narrativeScroll);
         JPanel outcomes = new JPanel(new GridLayout(1, 2, 10, 0)); outcomes.setBackground(Color.WHITE);
         outcomes.add(outcome(firstTitle, firstBoard)); outcomes.add(outcome(secondTitle, secondBoard));
         outcomes.setPreferredSize(new Dimension(400, 125)); top.add(outcomes, BorderLayout.SOUTH);
@@ -82,7 +82,9 @@ public final class ExplanationPanel extends JPanel {
     }
     public void showDecision(Board board, Learner learner, int selectedAction) {
         this.board = board; this.learner = learner; this.selectedAction = selectedAction; changing = true;
-        note.setText(learner != null && learner.relativeLearning()
+        note.setText(learner != null && learner.onlineLearning()
+                ? "V14 values the board right after the slide: named board facts, exact rows, columns and 2x2 blocks, and the preview. Rows add up to the move's value. They are learned estimates, not proven rules or confidence levels."
+                : learner != null && learner.relativeLearning()
                 ? "Relative models count the current reference once, then add board changes, transition terms and bounded preview differences. V13 separates base and size effects and checks one-spawn slide/merge risks. Observations show up to three changes per family. Imagined slides are not earned rewards."
                 : "Previews are before the new tile. Position and neighbour changes follow each original tile through the slide and any merge. Contributions explain learned estimates; they are not proven rules or confidence levels.");
         chosen.removeAllItems(); alternative.removeAllItems();
@@ -110,7 +112,9 @@ public final class ExplanationPanel extends JPanel {
         int tied = learner.bestMask(board);
         String selection = Integer.bitCount(tied) > 1 ? "Next move " + Direction.at(selectedAction)
                 + " was selected randomly among tied highest estimates: " + BoardFacts.directions(tied) + ".\n" : "";
-        narrative.setText(selection + comparison.narrative()); narrative.setCaretPosition(0);
+        String changed = "What changes on the board:\n• " + MoveOverviewPanel.describeChanges(board, a).replaceFirst("^Next move ", "")
+                + "\n• " + MoveOverviewPanel.describeChanges(board, b).replaceFirst("^Next move ", "") + "\n";
+        narrative.setText(selection + changed + comparison.narrative()); narrative.setCaretPosition(0);
         estimates.setText(String.format(Locale.ROOT, "%s: %,.1f  |  %s: %,.1f estimated remaining points", a, comparison.chosenEstimate(), b, comparison.alternativeEstimate()));
         double total = 0;
         for (var reason : comparison.reasons()) {

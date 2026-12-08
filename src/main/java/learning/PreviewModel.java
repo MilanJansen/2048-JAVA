@@ -31,6 +31,7 @@ final class PreviewModel {
     private final Cache cache;
     private final double[] weights = new double[SIZE], evidence = new double[SIZE];
     PreviewModel(Cache cache) { this.cache = cache; }
+    double[] weightArray() { return weights; }
     Features features(byte[] board, int action) { return cache.get(board, action); }
     double predict(byte[] board, int action) { return predict(features(board, action)); }
     double predict(Features features) { return dot(features, weights); }

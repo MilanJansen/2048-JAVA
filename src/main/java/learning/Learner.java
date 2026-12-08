@@ -36,6 +36,8 @@ public final class Learner {
     private EventReplay events;
     private ExplorationSchedule exploration;
     private ScoreFeedback scoreFeedback;
+    private OnlineTraining online14;
+    private BoardFacts.Cache factCache14;
     private boolean modern, knownTerminalBound;
     private long measuredErrors, positiveErrors, negativeErrors;
     private double meanAbsoluteError, terminalAbsoluteError;
@@ -51,8 +53,21 @@ public final class Learner {
         this(seed, Kind.INTERPRETABLE);
     }
     public Learner(long seed, Kind kind) {
-        this(seed,kind,true);
+        this(seed, kind, kind == Kind.NEURAL);
+        if (kind == Kind.INTERPRETABLE) {
+            // Fresh interpretable runs use v14: named board facts + exact-value patterns + preview, updated after every move.
+            factCache14 = new BoardFacts.Cache();
+            additive = new AdditiveModel(factCache14); additiveTarget = null;
+            relations = new RelationalModel(new RelationalModel.Cache(true)); relationsTarget = null;
+            preview = new PreviewModel(new PreviewModel.Cache()); previewTarget = null;
+            stable = false; modern = false; knownTerminalBound = false;
+            stableReplay = null; outcomeReplay = null; events = null; exploration = null; scoreFeedback = null; replay = new ReplayBuffer();
+            online14 = new OnlineTraining(additive, factCache14, relations, preview);
+        }
     }
+    /** The v13 relative learner, previously the default for fresh runs. */
+    public static Learner version13ForCompatibility(long seed) { return new Learner(seed, Kind.INTERPRETABLE, true); }
+    public boolean onlineLearning() { return online14 != null; }
     private Learner(long seed, Kind kind, boolean useRelative) {
         this.kind = kind;
         random = new RandomSource(seed);
@@ -105,7 +120,7 @@ public final class Learner {
     static Learner version9ForCompatibility(long seed) { var learner = new Learner(seed,Kind.INTERPRETABLE,false); learner.scoreFeedback = new ScoreFeedback(true, true, false); return learner; }
     static Learner version10ForCompatibility(long seed) { return new Learner(seed,Kind.INTERPRETABLE,false); }
     public static Learner version12ForCompatibility(long seed) {
-        var learner=new Learner(seed);var cache=new RelativeFeatures.Cache();
+        var learner=version13ForCompatibility(seed);var cache=new RelativeFeatures.Cache();
         learner.relative=new RelativeModel(cache,true);learner.relativeTarget=new RelativeModel(cache,true);return learner;
     }
     void configureFeedback(boolean eventAnchors, boolean observedReturns) {
@@ -171,6 +186,8 @@ public final class Learner {
         outcomeReplay = new OutcomeReplay(previousScores);
     }
     public String outcomeStatus() {
+        if (online14 != null) return String.format(Locale.ROOT, "Learns after every move; no replay or delayed copy; per-entry step sizes | recent mean absolute error %.0f points",
+                online14.meanAbsoluteError() * SCORE_SCALE);
         if (modern) return (scoreFeedback == null ? "" : scoreFeedback.status() + " | ")
                 + (events == null ? (scoreFeedback == null ? "Event replay disabled; legacy outcome sampling" : "Event replay disabled; one-step experience only") : events.status())
                 + String.format(Locale.ROOT, " | Preview %s; exploration groups %s; terminal override %s | Replay target errors: +%,d / -%,d; mean absolute %.0f points; terminal %.0f points",
@@ -181,7 +198,7 @@ public final class Learner {
                 outcomeReplay.startedAfter(), outcomeReplay.samples(), outcomeReplay.lowSamples(), outcomeReplay.highSamples(), outcomeReplay.size());
     }
     public long steps() { return steps; }
-    public long updates() { return relative != null ? relative.updates() : kind == Kind.NEURAL ? online.updates() : additive.updates(); }
+    public long updates() { return online14 != null ? online14.updates() : relative != null ? relative.updates() : kind == Kind.NEURAL ? online.updates() : additive.updates(); }
     public Kind kind() { return kind; }
     public boolean stableLearning() { return stable; }
     public boolean relationalLearning() { return relative != null || relations != null; }
@@ -205,6 +222,7 @@ public final class Learner {
         relative=online;relativeTarget=delayed;
     }
     public String learningMethod() {
+        if (online14 != null) return "online learner (v14; named board facts, exact-value patterns and preview; learns after every move)";
         if (sizeAwareLearning()) return "relative relationship learner (v13; shared base + tile-size effects; combination adjustments; " + (previewLearning()?"spawn-checked two-slide preview":"preview off") + ")";
         if (relative != null) return "relative relationship learner (v12; " + (relative.contextualNeighbours()?"experimental contextual neighbours; ":"") + (previewLearning() ? "bounded two-slide preview" : "preview off") + ")";
         if (eventReplayRevision()) return "interpretable learner with direct event replay (v11; no complete-game return targets)";
@@ -231,6 +249,11 @@ public final class Learner {
         return new AdditiveModel.Evaluation(direction, contributions.stream().mapToDouble(AdditiveModel.Contribution::points).sum(), List.copyOf(contributions));
     }
     private double[] predict(byte[] cells, boolean delayed) {
+        if (online14 != null) {
+            double[] result = additive.predict(cells);
+            for (int a = 0; a < 4; a++) if (Double.isFinite(result[a])) result[a] += relations.predict(cells, a) + preview.predict(cells, a);
+            return result;
+        }
         if (relative != null) return (delayed ? relativeTarget : relative).predict(cells);
         if (kind == Kind.NEURAL) return (delayed ? target : online).predict(cells);
         double[] result = (delayed ? additiveTarget : additive).predict(cells);
@@ -245,8 +268,8 @@ public final class Learner {
         // A rule-derived ceiling, not an added immediate-score preference. Zero initialization stays neutral.
         return facts.guaranteedTerminal() ? Math.max(0, Math.min(value, facts.immediate() / SCORE_SCALE)) : value;
     }
-    public double loss() { return loss; }
-    public double epsilon() { return exploration == null ? Math.max(outcomeLearning() ? .01 : .05, 1.0 - steps / 100_000.0) : exploration.probability(steps); }
+    public double loss() { return online14 != null ? online14.meanAbsoluteError() : loss; }
+    public double epsilon() { if (online14 != null) return 0; return exploration == null ? Math.max(outcomeLearning() ? .01 : .05, 1.0 - steps / 100_000.0) : exploration.probability(steps); }
     public void beginEpisode() { if (exploration != null) exploration.begin(steps); }
     public ExplorationSchedule.Report explorationReport() { return exploration == null ? ExplorationSchedule.Report.legacy() : exploration.report(); }
     public int replaySize() { return stable ? stableReplay.recentSize() : replay.size(); }
@@ -262,6 +285,12 @@ public final class Learner {
     public Decision trainingDecision(Board board) {
         int mask = board.legalMask();
         if (mask == 0) return new Decision(-1, false);
+        if (online14 != null) {
+            // No deliberate exploration: new tiles already vary every game. Ties are broken randomly.
+            double[] values = predict(board.cells(), false);
+            int action = randomAction(bestMask(values, mask), random);
+            return new Decision(action, false, values[action] * SCORE_SCALE, false);
+        }
         if (modern) {
             double[] values = predict(board.cells(), false);
             boolean explore = exploration == null ? random.nextDouble() < epsilon() : exploration.explore(steps);
@@ -320,7 +349,24 @@ public final class Learner {
         return tied[Math.floorMod(tieSeed, count)];
     }
 
+    /** V14: one update of (cells, action) toward points + best value on the next board (0 when the game is over). */
+    private void observeOnline(byte[] cells, int action, long points, Board after) {
+        double target = points / SCORE_SCALE;
+        int legal = after.legalMask();
+        if (legal != 0) {
+            double[] next = predict(after.cells(), false); double best = Double.NEGATIVE_INFINITY;
+            for (int a = 0; a < 4; a++) if ((legal & (1 << a)) != 0) best = Math.max(best, next[a]);
+            target += best;
+        }
+        online14.update(cells, action, target - predict(cells, false)[action]);
+        steps++;
+    }
+    /** Test hook: a v14 update with explicit points. */
+    void observeForCheck(Board before, int action, long points, Board after) {
+        if (online14 == null) throw new IllegalStateException("V14 only"); observeOnline(before.cells(), action, points, after);
+    }
     public void observe(Board before, int action, Board after) {
+        if (online14 != null) { observeOnline(before.cells(), action, after.score() - before.score(), after); return; }
         if (stable) { steps++; return; }
         replay.add(new ReplayBuffer.Experience(before.cells(), action,
                 (after.score() - before.score()) / SCORE_SCALE, after.cells(), after.legalMask()));
@@ -545,6 +591,7 @@ public final class Learner {
     }
 
     public void write(DataOutputStream out) throws IOException {
+        if (online14 != null) { writeOnline(out); return; }
         if (relative != null) { writeRelative(out); return; }
         out.writeInt(kind.ordinal());
         out.writeBoolean(stable);
@@ -583,10 +630,11 @@ public final class Learner {
         replay.write(out);
     }
     public static Learner read(DataInputStream in) throws IOException {
-        return read(in, 13);
+        return read(in, 14);
     }
     public static Learner read(DataInputStream in, int checkpointVersion) throws IOException {
         int kind = in.readInt();
+        if (kind == 3 && checkpointVersion >= 14) return readOnline(in);
         if (kind == 2 && checkpointVersion >= 12) {
             var learner=readRelative(in);
             if(learner.sizeAwareLearning()&&checkpointVersion<13)throw new IOException("Size-aware vocabulary requires checkpoint version 13");
@@ -616,6 +664,24 @@ public final class Learner {
             if (learner.measuredErrors < 0 || learner.positiveErrors < 0 || learner.negativeErrors < 0 || learner.positiveErrors + learner.negativeErrors > learner.measuredErrors
                     || !Double.isFinite(learner.meanAbsoluteError) || learner.meanAbsoluteError < 0 || !Double.isFinite(learner.terminalAbsoluteError) || learner.terminalAbsoluteError < 0) throw new IOException("Invalid error measurements");
         }
+        return learner;
+    }
+    private void writeOnline(DataOutputStream out) throws IOException {
+        out.writeInt(3); // v14 payload
+        out.writeLong(random.state()); out.writeLong(steps);
+        additive.write(out, false); relations.write(out); preview.write(out); online14.write(out);
+    }
+    private static Learner readOnline(DataInputStream in) throws IOException {
+        Learner learner = new Learner(); learner.kind = Kind.INTERPRETABLE;
+        learner.random = new RandomSource(in.readLong()); learner.steps = in.readLong();
+        if (learner.steps < 0) throw new IOException("Invalid v14 learner state");
+        learner.factCache14 = new BoardFacts.Cache();
+        learner.additive = AdditiveModel.read(in, learner.factCache14, false);
+        learner.relations = RelationalModel.read(in, new RelationalModel.Cache(true));
+        learner.preview = PreviewModel.read(in, new PreviewModel.Cache());
+        learner.replay = new ReplayBuffer();
+        learner.online14 = new OnlineTraining(learner.additive, learner.factCache14, learner.relations, learner.preview);
+        learner.online14.read(in);
         return learner;
     }
     private void writeRelative(DataOutputStream out) throws IOException {

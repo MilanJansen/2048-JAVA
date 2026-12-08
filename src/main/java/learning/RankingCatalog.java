@@ -39,6 +39,12 @@ public record RankingCatalog(String method, List<Factor> factors) {
             + "The preview adds only a learned fraction of the second board's difference. Exact one-spawn checks distinguish an illegal next slide from disruption of an original planned merge; impossible continuations are excluded. "
             + "Trust is learned and is not a probability. Base and size effects are separate rows in move explanations. All weights start at zero; official score is the only reward. "
             + "Imagined slides are never stored as played experience. Existing exploration and event replay remain in use. Start a new run for v13; resumed models retain their saved algorithm.";
+    public static final String ONLINE_GUIDE = "V14 scores every legal move by adding three kinds of learned values: named board facts (empty cells, available directions, "
+            + "next-slide merges and points, the chance each direction stays open after the new tile, tile value per cell, rows that rise or fall), exact-value patterns "
+            + "for every row, column and 2x2 block, and the next-move preview. After every real move it nudges that move's value toward the points it earned plus "
+            + "the best value available on the next board (zero when the game ends). Each value has its own step size, which shrinks once its corrections start "
+            + "cancelling out, so settled knowledge is protected while new situations still learn quickly. There is no replay, delayed copy or deliberate exploration; "
+            + "new tiles already vary every game. All values start at zero (random play) and the official score is the only reward.";
     public static final String UNITS = "Model points express a learned preference. Positive differences favour the selected value over the reference "
             + "within this factor. They do not measure extra points earned in real games. Other factors also contribute, and current score estimates can be inflated.";
     public static final String EXPOSURE = "Update exposure includes repeated replay and fractional updates. It is not a count of independent games or confidence in a strategy. "
