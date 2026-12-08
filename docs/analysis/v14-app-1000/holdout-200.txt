@@ -1,0 +1,1 @@
+online learner (v14; named board facts, exact-value patterns and preview; learns after every move) games=1000 holdout mean 39276 +/- 2540
