@@ -1,0 +1,9 @@
+All first-slide, transition and continuation keys identical: true
+512/1024 maximum boards: UP predictions 26418.948 / 26418.948 points
+Actual expected points over UP, required spawn, LEFT: 1047.272727 / 2094.545455
+Any identical scalar prediction for this two-move task has minimum mean squared error 274195.041322
+The same observations with max-tile score units have normalized targets 2.045455 / 2.045455; one fitted scalar represents both exactly.
+This is an exact finite-horizon information test, not a full-game target or a claim that greedy merging is the correct strategy. No learned weights were updated.
+Small board exponents: [0, 0, 0, 1, 0, 0, 0, 0, 9, 0, 9, 0, 6, 0, 6, 0]
+Large board exponents: [0, 0, 0, 2, 0, 0, 0, 0, 10, 0, 10, 0, 7, 0, 7, 0]
+Source checkpoint unchanged; no production changes.

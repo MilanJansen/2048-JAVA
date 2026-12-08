@@ -9,8 +9,8 @@
         <module name="2048-JAVA" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel target="1.8">
-      <module name="2048-JAVA" target="1.8" />
+    <bytecodeTargetLevel target="17">
+      <module name="2048-JAVA" target="17" />
     </bytecodeTargetLevel>
   </component>
 </project>

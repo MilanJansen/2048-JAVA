@@ -37,3 +37,7 @@ manifest.mf
 build.xml
 
 # End of https://www.gitignore.io/api/java,netbeans
+
+# Generated artifacts and local training experiments
+/target/
+/runs/

@@ -1,0 +1,2 @@
+feasible: 64 games, mean 11393.250, below 5000 4. Screening only; no training, no promotion based on this small reused-across-variants seed set.
+Source checkpoint unchanged; no production changes.

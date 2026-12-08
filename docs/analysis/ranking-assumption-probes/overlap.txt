@@ -1,0 +1,4 @@
+Changed 996 position/neighbour coefficients; maximum prediction change across all actions on 256 boards: 0.000000000004 points
+Adding 1 point to every active directed-neighbour coefficient can be cancelled exactly by subtracting (4 - borders) points from each tile-position coefficient. Preview deltas cancel too. Coefficient attributions therefore are not unique.
+Both directions of an occupied pair are intentional observations, not two fixed rewards. Shared-residual fitting can compensate for overlap; the identity proves attribution ambiguity, not automatically worse playing strength.
+Source checkpoint unchanged; no production changes.

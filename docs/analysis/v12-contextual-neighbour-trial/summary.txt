@@ -1,0 +1,7 @@
+One 500-game continuation per arm; not a multi-training-seed confirmation. Evaluation uses the preselected fresh 200-seed set at every observation.
+At +250: candidate-minus-v12 +2552.72; approximate paired 95% interval [1810.05, 3295.39]
+At +500: candidate-minus-v12 +260.28; approximate paired 95% interval [-593.82, 1114.38]
+v12 fixed 1024 board decisions, six timings ms [9.5383, 9.769, 10.8508, 11.4516, 16.2382, 17.3848]; median 11.151
+contextual fixed 1024 board decisions, six timings ms [9.7654, 13.0168, 15.4034, 15.7342, 18.0765, 18.5708]; median 15.569
+Inference checksum 1097473275.913
+Source checkpoint unchanged; final checkpoints round-trip exactly. No additional variants or games beyond the declared budget.

@@ -1,0 +1,9 @@
+Fixed seed-stream initializer: 202609051731; 200 identical fresh seeds per checkpoint; 600 frozen games total.
+Checkpoint 2900: mean 10375.58; approximate 95% margin 574.72; median 11642.0; below 5000 19/200; best 22256; seconds 5.49; learner/source unchanged
+Checkpoint 3000: mean 11787.14; approximate 95% margin 636.17; median 12356.0; below 5000 15/200; best 24456; seconds 5.64; learner/source unchanged
+Checkpoint 3100: mean 10421.22; approximate 95% margin 559.77; median 12008.0; below 5000 19/200; best 21572; seconds 5.43; learner/source unchanged
+Paired 2900 -> 3000: change +1411.56; approximate 95% margin 822.89; improved 123, worsened 75, tied 2
+Paired 3000 -> 3100: change -1365.92; approximate 95% margin 795.39; improved 79, worsened 121, tied 0
+Paired 2900 -> 3100: change +45.64; approximate 95% margin 780.63; improved 99, worsened 101, tied 0
+Intervals use paired game-score differences where stated, approximate t(199)=1.972, without multiple-comparison adjustment.
+Same seeds supply common randomness; policies can visit different boards and therefore receive tiles at different physical cells.

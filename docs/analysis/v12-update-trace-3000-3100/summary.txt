@@ -1,0 +1,20 @@
+Same 256 saved highlights as prior audit; 22 changed choices; immediate risk increased 0, decreased 0; new preference needs preview in 11 cases.
+Same 30 guaranteed-terminal candidate moves: error at 3000 8473.884, at 3100 8901.021
+Terminal estimate change, Shared estimate: +48.317
+Terminal estimate change, Relative tile position and equal-tile count: +59.928
+Terminal estimate change, Relative neighbours: +616.951
+Terminal estimate change, Relative neighbour arrangements: -9.493
+Terminal estimate change, Access to equal tiles: +64.725
+Terminal estimate change, Relative four-cell lines: -10.214
+Terminal estimate change, Relative two-by-two patterns: -8.467
+Terminal estimate change, Space with available directions: -122.040
+Terminal estimate change, Absolute game stage: +5.692
+Terminal estimate change, Space created with space remaining: -59.688
+Terminal estimate change, Points made by this slide: +6.904
+Terminal estimate change, Immediate game-over probability: -101.892
+Terminal estimate change, Preview adjustment: -63.587
+Stored recent replay: 54 / 32768 immediate endings (0.1648%)
+Stored lifetime replay: 279 / 131072 immediate endings (0.2129%)
+Replay experiment: 128 actual production batch updates on one isolated checkpoint-3000 learner; existing replay only, no new games. Two independently reset per-batch counterfactuals neutralize either immediate-ending or other residuals. They do not advance the main trajectory. This diagnoses local interference, not the exact historical 3000-3100 training sequence.
+Terminal probe mean error before 8473.884; after 8495.028; change +21.144
+Source checkpoint hashes unchanged; no production source or app build modified.

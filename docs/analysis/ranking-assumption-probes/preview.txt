@@ -1,0 +1,3 @@
+Selected hypothetical continuations: 802; impossible after every actual spawn: 97; positive preview adjustment in 83; gap exposure zero in 97; mean adjustment on impossible continuations 3.202 points
+Gap occupancy measures intervening merge gaps only. It is not a measure of continuation legality. Enumeration here is diagnostic only, not added to the player or its training targets.
+Source checkpoint unchanged; no production changes.
