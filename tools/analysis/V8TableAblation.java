@@ -11,17 +11,18 @@ import java.security.MessageDigest;
 import java.util.*;
 
 /**
- * Frozen ablation of a v8-family checkpoint: 3 arms x 200 fresh seeds, no training, no checkpoint writes.
+ * Frozen ablation of a v8-family checkpoint: 4 arms x 200 fresh seeds, no training, no checkpoint writes.
  * Arm "unchanged"; arm "no-patterns" removes RelationalModel families 6/7/8 (exact-value lines,
  * relative lines, 2x2 squares); arm "no-movement" removes families 4/5 (tile motion, neighbour changes).
+ * Arm "patterns-only" keeps families 6/7/8 and also zeroes the named board-fact curves (AdditiveModel) and preview weights.
  * A removed sparse entry predicts 0, i.e. exactly what an untrained entry would contribute.
  * Usage: java -cp target/classes:target/analysis analysis.V8TableAblation model.model newOutputDir
  */
 public final class V8TableAblation {
     private static final long SEED = 202612081946L;
     private static final int COUNT = 200;
-    private static final String[] ARMS = {"unchanged", "no-patterns", "no-movement"};
-    private static final int[][] REMOVE = {{}, {6, 7, 8}, {4, 5}};
+    private static final String[] ARMS = {"unchanged", "no-patterns", "no-movement", "patterns-only"};
+    private static final int[][] REMOVE = {{}, {6, 7, 8}, {4, 5}, {1, 2, 3, 4, 5}};
 
     private static byte[] digest(byte[] bytes) throws Exception { return MessageDigest.getInstance("SHA-256").digest(bytes); }
     private static double mean(double[] v) { return Arrays.stream(v).average().orElseThrow(); }
@@ -68,6 +69,12 @@ public final class V8TableAblation {
                 for (long key : table.keySet()) perFamily.merge((int) (key >>> 56), 1, Integer::sum);
                 table.keySet().removeIf(key -> remove.contains((int) (key >>> 56)));
                 if (arm == 0) summary.add("Relational entries per family: " + perFamily);
+                if (ARMS[arm].equals("patterns-only")) for (String name : new String[]{"additive", "preview"}) {
+                    Field f = Learner.class.getDeclaredField(name); f.setAccessible(true);
+                    Object model = f.get(state.learner); if (model == null) continue;
+                    Field w = model.getClass().getDeclaredField("weights"); w.setAccessible(true);
+                    Arrays.fill((double[]) w.get(model), 0.0);
+                }
                 long started = System.nanoTime();
                 System.out.println("Arm " + ARMS[arm] + ": removed " + (before - table.size()) + " of " + before + " entries; playing...");
                 long[] scores = results[arm] = Trainer.evaluateAgent(state.learner, COUNT, SEED);
