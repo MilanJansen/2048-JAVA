@@ -1,0 +1,10 @@
+Model /tmp/v8model/latest.model SHA256 33f6173839a1ebacb5a9303bfcd8cbaf81a96bbb5035caed8a757badad34da07
+Seed-stream initializer 202612081946; 200 identical fresh seeds per arm; greedy frozen play.
+Learner: interpretable learner with lightweight preview (v8); training games 7500
+Relational entries per family: {1=36, 2=36, 3=53047, 4=360, 5=20636, 6=23012, 7=24844, 8=10560}
+unchanged    mean    26465 +/-  1618; median   27160; below 5000   1; removed 0 entries; 47 s
+no-patterns  mean    21398 +/-  1471; median   17582; below 5000   3; removed 58416 entries; 35 s
+no-movement  mean    27648 +/-  1612; median   27872; below 5000   0; removed 20996 entries; 47 s
+Paired no-patterns minus unchanged: -5067 +/- 2071
+Paired no-movement minus unchanged: 1183 +/- 2228
+Source checkpoint unchanged after run.
