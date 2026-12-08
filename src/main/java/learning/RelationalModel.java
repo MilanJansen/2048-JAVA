@@ -229,7 +229,10 @@ public final class RelationalModel {
         return BoardFacts.Group.LINES;
     }
     private static long key(int family, long data) { return ((long) family << 56) | data; }
+    /** Experiment switch (-Dlab.lean=true): omit neighbour rings, movement, neighbour changes and relative lines. Not persisted. */
+    static final boolean LEAN = Boolean.getBoolean("lab.lean");
     private static void emit(List<Long> keys, List<Integer> slots, int slot, int family, long data) {
+        if (LEAN && (family == 3 || family == 4 || family == 5 || family == 7)) return;
         keys.add(key(family, data)); slots.add(slot);
     }
     private static int max(byte[] cells) { int max = 0; for (byte cell : cells) max = Math.max(max, cell); return max; }
