@@ -17,7 +17,6 @@ public final class MoveOverviewPanel extends JPanel {
     private final JTextArea changes = ExplanationPanel.textArea(), tally = ExplanationPanel.textArea();
     private final Bars bars = new Bars();
     private int forced, clear, slight, close, counted;
-    private final List<Double> margins = new ArrayList<>();
 
     public MoveOverviewPanel() {
         setLayout(new BorderLayout(0, 6)); setBackground(Color.WHITE);
@@ -29,8 +28,14 @@ public final class MoveOverviewPanel extends JPanel {
         text.add(changes); text.add(tally); add(text, BorderLayout.SOUTH);
     }
 
+    /** A copy of the game tally, so the Workbench can step back. */
+    public record Tally(int forced, int clear, int slight, int close, int counted) {}
+    public Tally tally() { return new Tally(forced, clear, slight, close, counted); }
+    public void restore(Tally t) {
+        forced = t.forced(); clear = t.clear(); slight = t.slight(); close = t.close(); counted = t.counted();
+    }
     /** Clears the game tally (new game, new model). */
-    public void resetGame() { forced = clear = slight = close = counted = 0; margins.clear(); }
+    public void resetGame() { forced = clear = slight = close = counted = 0; }
 
     /** Records how clear the decision was for a move that is about to be played. */
     public void recordDecision(Board board, Learner learner, int action) {
@@ -39,7 +44,7 @@ public final class MoveOverviewPanel extends JPanel {
         if (Integer.bitCount(mask) == 1) { forced++; return; }
         double[] v = learner.predictions(board); double best = v[action], second = Double.NEGATIVE_INFINITY;
         for (int a = 0; a < 4; a++) if (a != action && (mask & (1 << a)) != 0) second = Math.max(second, v[a]);
-        double gap = relativeGap(best, second); margins.add(gap);
+        double gap = relativeGap(best, second);
         if (gap < EQUAL) close++; else if (gap < SLIGHT) slight++; else clear++;
     }
 

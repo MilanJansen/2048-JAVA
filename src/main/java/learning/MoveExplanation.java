@@ -5,7 +5,8 @@ import java.util.*;
 
 /** Exact contrasts of the same additive terms used to select actions. No post-hoc strategy stories. */
 public final class MoveExplanation {
-    public record Reason(String name, BoardFacts.Group group, String chosenFact, String alternativeFact, double advantage) {}
+    public record Reason(String name, BoardFacts.Group group, String chosenFact, String alternativeFact, double advantage,
+                         double chosenPoints, double alternativePoints) {}
     public record Comparison(Direction chosen, Direction alternative, double chosenEstimate, double alternativeEstimate, List<Reason> reasons) {
         public double advantage() { return chosenEstimate - alternativeEstimate; }
         public String verdict() {
@@ -40,7 +41,8 @@ public final class MoveExplanation {
         List<Reason> reasons = new ArrayList<>();
         for (int i = 0; i < a.contributions().size(); i++) {
             var x = a.contributions().get(i); var y = b.contributions().get(i);
-            reasons.add(new Reason(x.name(), x.group(), x.observation(), y.observation(), x.points() - y.points()));
+            reasons.add(new Reason(x.name(), x.group(), x.observation(), y.observation(), x.points() - y.points(),
+                    x.points(), y.points()));
         }
         reasons.sort(Comparator.comparingDouble((Reason r) -> Math.abs(r.advantage())).reversed());
         return new Comparison(chosen, alternative, a.points(), b.points(), List.copyOf(reasons));

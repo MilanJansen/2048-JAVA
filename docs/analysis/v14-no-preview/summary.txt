@@ -1,0 +1,5 @@
+V14 preview question (10 Dec 2026). Tool: tools/experiment/learning/OnlineLeanExperiment.java with -Dlab.lean=true, beta 1.0, 1,000 games.
+Holdout: the same 200 seeds (202612081946) for every arm; differences are paired by seed.
+Training seed 20261208: with preview 40,280 +/- 2,427 (online-step2/beta-1.0); without (np1) 41,612 +/- 2,727; paired +1,331 +/- 3,502.
+Training seed 31337:    with preview 38,939 +/- 2,239 (p2); without (np2) 41,971 +/- 2,878; paired +3,032 +/- 3,653.
+Without the preview: about 8% less time per move (0.123 vs 0.134 ms). No measurable loss, so new v14 runs leave it out.

@@ -25,6 +25,8 @@ public final class OnlineLeanExperiment {
     final double[] amt = new double[AdditiveModel.sparseCapacity()];
     final double[] pg = new double[PreviewModel.SIZE];
     long updates;
+    /** -Dlab.nopreview=true: leave the preview out of value and updates (v14 preview question, 10 Dec). */
+    static final boolean NO_PREVIEW = Boolean.getBoolean("lab.nopreview");
 
     OnlineLeanExperiment(double beta) {
         this.beta = beta;
@@ -38,7 +40,7 @@ public final class OnlineLeanExperiment {
         double v = 0;
         for (int i = 0; i < n; i++) v += fw[idx[i]] * amt[i];
         for (long key : relCache.get(cells, action).keys) { double[] w = rel.get(key); if (w != null) v += w[0]; }
-        v += PreviewModel.dot(previewCache.get(cells, action), pw);
+        if (!NO_PREVIEW) v += PreviewModel.dot(previewCache.get(cells, action), pw);
         return v;
     }
 
@@ -60,7 +62,7 @@ public final class OnlineLeanExperiment {
         double delta = target - value(cells, action);
         int n = AdditiveModel.sparse(factsCache.get(cells, action), idx, amt);
         var relational = relCache.get(cells, action).keys;
-        Arrays.fill(pg, 0); PreviewModel.accumulate(previewCache.get(cells, action), 1, pg);
+        Arrays.fill(pg, 0); if (!NO_PREVIEW) PreviewModel.accumulate(previewCache.get(cells, action), 1, pg);
         double norm = 0;
         for (int i = 0; i < n; i++) norm += amt[i] * amt[i];
         Map<Long, Integer> counts = new HashMap<>();
@@ -137,8 +139,8 @@ public final class OnlineLeanExperiment {
         long[] scores = learner.evaluate(200, evalSeed);
         StringBuilder h = new StringBuilder("seed_index,score\n"); for (int i = 0; i < 200; i++) h.append(i + 1).append(',').append(scores[i]).append('\n');
         Files.writeString(out.resolve("holdout-scores.csv"), h);
-        String line = String.format(Locale.ROOT, "online beta=%s games=%d trainSeconds=%.0f moves=%d msPerMove=%.4f relationalEntries=%d updates=%d evalSeed=%d holdoutMean=%s",
-                beta, games, seconds, moves, seconds * 1000 / moves, learner.rel.size(), learner.updates, evalSeed, stats(scores));
+        String line = String.format(Locale.ROOT, "online preview=%s beta=%s games=%d trainSeconds=%.0f moves=%d msPerMove=%.4f relationalEntries=%d updates=%d evalSeed=%d holdoutMean=%s",
+                !NO_PREVIEW, beta, games, seconds, moves, seconds * 1000 / moves, learner.rel.size(), learner.updates, evalSeed, stats(scores));
         System.out.println(line); Files.writeString(out.resolve("summary.txt"), line + "\n");
     }
 }

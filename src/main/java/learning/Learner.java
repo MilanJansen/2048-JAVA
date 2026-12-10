@@ -55,11 +55,12 @@ public final class Learner {
     public Learner(long seed, Kind kind) {
         this(seed, kind, kind == Kind.NEURAL);
         if (kind == Kind.INTERPRETABLE) {
-            // Fresh interpretable runs use v14: named board facts + exact-value patterns + preview, updated after every move.
+            // Fresh interpretable runs use v14: named board facts + exact-value patterns, updated after every move.
+            // No preview: on two 1,000-game runs it made no measurable difference (docs/analysis/v14-no-preview).
             factCache14 = new BoardFacts.Cache();
             additive = new AdditiveModel(factCache14); additiveTarget = null;
             relations = new RelationalModel(new RelationalModel.Cache(true)); relationsTarget = null;
-            preview = new PreviewModel(new PreviewModel.Cache()); previewTarget = null;
+            preview = null; previewTarget = null;
             stable = false; modern = false; knownTerminalBound = false;
             stableReplay = null; outcomeReplay = null; events = null; exploration = null; scoreFeedback = null; replay = new ReplayBuffer();
             online14 = new OnlineTraining(additive, factCache14, relations, preview);
@@ -222,7 +223,8 @@ public final class Learner {
         relative=online;relativeTarget=delayed;
     }
     public String learningMethod() {
-        if (online14 != null) return "online learner (v14; named board facts, exact-value patterns and preview; learns after every move)";
+        if (online14 != null) return preview != null ? "online learner (v14; named board facts, exact-value patterns and preview; learns after every move)"
+                : "online learner (v14; named board facts and exact-value patterns; learns after every move)";
         if (sizeAwareLearning()) return "relative relationship learner (v13; shared base + tile-size effects; combination adjustments; " + (previewLearning()?"spawn-checked two-slide preview":"preview off") + ")";
         if (relative != null) return "relative relationship learner (v12; " + (relative.contextualNeighbours()?"experimental contextual neighbours; ":"") + (previewLearning() ? "bounded two-slide preview" : "preview off") + ")";
         if (eventReplayRevision()) return "interpretable learner with direct event replay (v11; no complete-game return targets)";
@@ -251,7 +253,7 @@ public final class Learner {
     private double[] predict(byte[] cells, boolean delayed) {
         if (online14 != null) {
             double[] result = additive.predict(cells);
-            for (int a = 0; a < 4; a++) if (Double.isFinite(result[a])) result[a] += relations.predict(cells, a) + preview.predict(cells, a);
+            for (int a = 0; a < 4; a++) if (Double.isFinite(result[a])) result[a] += relations.predict(cells, a) + (preview == null ? 0 : preview.predict(cells, a));
             return result;
         }
         if (relative != null) return (delayed ? relativeTarget : relative).predict(cells);
@@ -634,7 +636,7 @@ public final class Learner {
     }
     public static Learner read(DataInputStream in, int checkpointVersion) throws IOException {
         int kind = in.readInt();
-        if (kind == 3 && checkpointVersion >= 14) return readOnline(in);
+        if ((kind == 3 || kind == 4) && checkpointVersion >= 14) return readOnline(in, kind == 3);
         if (kind == 2 && checkpointVersion >= 12) {
             var learner=readRelative(in);
             if(learner.sizeAwareLearning()&&checkpointVersion<13)throw new IOException("Size-aware vocabulary requires checkpoint version 13");
@@ -667,18 +669,18 @@ public final class Learner {
         return learner;
     }
     private void writeOnline(DataOutputStream out) throws IOException {
-        out.writeInt(3); // v14 payload
+        out.writeInt(preview != null ? 3 : 4); // v14 payload: 3 = early v14 with preview, 4 = v14 without preview
         out.writeLong(random.state()); out.writeLong(steps);
-        additive.write(out, false); relations.write(out); preview.write(out); online14.write(out);
+        additive.write(out, false); relations.write(out); if (preview != null) preview.write(out); online14.write(out);
     }
-    private static Learner readOnline(DataInputStream in) throws IOException {
+    private static Learner readOnline(DataInputStream in, boolean withPreview) throws IOException {
         Learner learner = new Learner(); learner.kind = Kind.INTERPRETABLE;
         learner.random = new RandomSource(in.readLong()); learner.steps = in.readLong();
         if (learner.steps < 0) throw new IOException("Invalid v14 learner state");
         learner.factCache14 = new BoardFacts.Cache();
         learner.additive = AdditiveModel.read(in, learner.factCache14, false);
         learner.relations = RelationalModel.read(in, new RelationalModel.Cache(true));
-        learner.preview = PreviewModel.read(in, new PreviewModel.Cache());
+        learner.preview = withPreview ? PreviewModel.read(in, new PreviewModel.Cache()) : null;
         learner.replay = new ReplayBuffer();
         learner.online14 = new OnlineTraining(learner.additive, learner.factCache14, learner.relations, learner.preview);
         learner.online14.read(in);

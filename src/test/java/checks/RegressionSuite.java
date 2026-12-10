@@ -40,7 +40,7 @@ public final class RegressionSuite {
         legacyCheckpoint(root); checkpointPolicy(root); outcomeReviews(root);
         persistence(root.resolve("neural"), Learner.Kind.NEURAL);
         TrainingState state = persistence(root.resolve("interpretable"), Learner.Kind.INTERPRETABLE);
-        desktopSelection(); desktopRunSeeds(root); desktopStopAndSave(root);
+        desktopSelection(); desktopStepBack(); desktopRunSeeds(root); desktopStopAndSave(root);
         rendering(state, results);
         TrainingState fresh = new TrainingState(42, 100, 32);
         Path freshDirectory = results.resolve("untrained");
@@ -515,6 +515,25 @@ public final class RegressionSuite {
         TrainingState saved = Checkpoint.load(directory.resolve("latest.model"));
         check(saved.games.size() > 0 && saved.games.size() < 10000, "Desktop stop saves only completed games");
         check(saved.games.get(saved.games.size() - 1).game() == saved.games.size(), "Desktop saved history is consistent");
+    }
+    private static void desktopStepBack() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                var panel = new Workbench();
+                var takeStep = Workbench.class.getDeclaredMethod("takeStep"); takeStep.setAccessible(true);
+                var stepBack = Workbench.class.getDeclaredMethod("stepBack"); stepBack.setAccessible(true);
+                check(!((javax.swing.JButton) field(panel, "back")).isEnabled(), "Step back is off before any move");
+                for (int i = 0; i < 5; i++) takeStep.invoke(panel);
+                game.Board before = (game.Board) field(panel, "board");
+                takeStep.invoke(panel); byte[] forward = ((game.Board) field(panel, "board")).cells();
+                stepBack.invoke(panel);
+                check(field(panel, "board") == before, "Step back restores the previous board");
+                takeStep.invoke(panel);
+                check(java.util.Arrays.equals(forward, ((game.Board) field(panel, "board")).cells()), "Stepping forward again replays the same move and new tile");
+                for (int i = 0; i < 6; i++) stepBack.invoke(panel);
+                check(((game.Board) field(panel, "board")).moves() == 0 && !((javax.swing.JButton) field(panel, "back")).isEnabled(), "Step back reaches the start of the game, then stops");
+            } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        });
     }
     private static void desktopRunSeeds(Path root) throws Exception {
         Workbench[] panel = new Workbench[1];

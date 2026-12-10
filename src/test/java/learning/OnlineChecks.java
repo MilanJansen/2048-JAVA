@@ -18,6 +18,9 @@ public final class OnlineChecks {
         Learner fresh = new Learner(77);
         check(fresh.onlineLearning() && fresh.learningMethod().contains("v14"), "Fresh interpretable learners are v14");
         check(!fresh.stableLearning() && !fresh.currentLearning() && fresh.epsilon() == 0, "V14 has no replay or deliberate exploration");
+        check(!fresh.previewLearning() && !fresh.learningMethod().contains("preview"), "New v14 runs have no preview");
+        for (var c : fresh.explain(Board.start(new game.RandomSource(3)), Direction.at(Integer.numberOfTrailingZeros(Board.start(new game.RandomSource(3)).legalMask()))).contributions())
+            check(c.group() != BoardFacts.Group.PREVIEW, "New v14 explanations list no preview rows");
         Board start = Board.start(new RandomSource(5));
         for (double v : fresh.predictions(start)) check(v == 0 || v == Double.NEGATIVE_INFINITY * Learner.SCORE_SCALE, "Untrained values are exactly zero");
 

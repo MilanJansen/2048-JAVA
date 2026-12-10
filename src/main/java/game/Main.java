@@ -257,7 +257,7 @@ public final class Main {
                 Interpretable values start at zero; tied best moves are selected randomly.
                 The whole move value is learned. Old immediate-score-policy runs require a fresh start.
                 New interpretable runs learn from mixed recent and lifetime evidence at each game boundary.
-                Fresh interpretable runs use version 14: named board facts, exact-value row/column/2x2 patterns and the preview,
+                Fresh interpretable runs use version 14: named board facts and exact-value row/column/2x2 patterns (no preview),
                 learning after every move with per-value step sizes. No replay, exploration, return targets or terminal penalties.
                 Preview and exploration groups remain enabled. Existing older runs retain their saved learning method.
                 New runs/upgrades accept --preview on|off, --events on|off, --exploration-groups on|off,

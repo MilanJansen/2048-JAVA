@@ -5,7 +5,11 @@ import java.io.*;
 
 /** Episode assignment and individual random choices; never reads future game draws. */
 public final class ExplorationSchedule {
-    public enum Group { LEGACY, WARMUP, NONE, LIGHT, LATE }
+    public enum Group {
+        LEGACY, WARMUP, NONE, LIGHT, LATE;
+        /** Display text. LEGACY marks games played without an exploration schedule (v14 always plays greedily). */
+        public String label() { return this == LEGACY ? "No schedule" : toString(); }
+    }
     public record Report(Group group, int activation, int budget, int selections, int deviations) {
         public static Report legacy() { return new Report(Group.LEGACY, 0, 0, 0, 0); }
         public boolean recorded() { return group != Group.LEGACY || budget > 0; }

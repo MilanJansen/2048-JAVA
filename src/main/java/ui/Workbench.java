@@ -63,7 +63,7 @@ public final class Workbench extends JPanel {
     private final JLabel speedLabel = new JLabel();
     private final JButton slower = new JButton("Slower"), faster = new JButton("Faster"), toEnd = new JButton("Play to end");
     private final JSpinner playSeed = new JSpinner(new SpinnerNumberModel((Number) 2026L, Long.MIN_VALUE, Long.MAX_VALUE, 1L));
-    private final JButton play = new JButton("Play"), pause = new JButton("Pause"), step = new JButton("Step"), reset = new JButton("New game");
+    private final JButton play = new JButton("Play"), pause = new JButton("Pause"), step = new JButton("Step forward"), reset = new JButton("New game");
     private final Timer timer = new Timer(DELAYS[3], e -> takeStep());
     private RandomSource spawnRandom = new RandomSource(2026), actionRandom = new RandomSource(2026 ^ 91);
     private Board board = Board.start(spawnRandom);
@@ -72,6 +72,11 @@ public final class Workbench extends JPanel {
     private Board decisionBoard;
     private Learner decisionLearner;
     private int nextAction = -1;
+    private final JButton back = new JButton("Step back");
+    /** Positions before each watched move, so Step back can restore the board, both random generators and the tally exactly. */
+    private record Position(Board board, long spawnState, long actionState, int action, Learner learner, MoveOverviewPanel.Tally tally) {}
+    private final java.util.ArrayDeque<Position> past = new java.util.ArrayDeque<>();
+    private static final int HISTORY_LIMIT = 50_000;
     private boolean busy, closeAfterSave;
     private AtomicBoolean stopRequested = new AtomicBoolean();
     private JFrame window;
@@ -104,6 +109,8 @@ public final class Workbench extends JPanel {
         browseModel.addActionListener(e -> { Path selected = chooseModel(); if (selected != null) loadForWatching(selected); });
         play.addActionListener(e -> { if (!board.gameOver()) { timer.start(); playStatus.setText("Playing"); } });
         pause.addActionListener(e -> { timer.stop(); updateBoard(); }); step.addActionListener(e -> { timer.stop(); takeStep(); });
+        back.addActionListener(e -> { timer.stop(); stepBack(); });
+        back.setToolTipText("Undo the last move. Stepping forward again replays the same move and new tile.");
         reset.addActionListener(e -> newGame());
         slower.addActionListener(e -> setSpeed(speedLevel - 1)); faster.addActionListener(e -> setSpeed(speedLevel + 1));
         toEnd.addActionListener(e -> playToEnd()); setSpeed(speedLevel);
@@ -183,7 +190,7 @@ public final class Workbench extends JPanel {
         });
         controls.add(checkpoints); controls.add(loadModel); controls.add(browseModel);
         JButton random = new JButton("Random baseline");
-        random.addActionListener(e -> { watched = null; modelLabel.setText("Random baseline - uniform legal moves"); newGame(); });
+        random.addActionListener(e -> { watched = null; past.clear(); modelLabel.setText("Random baseline - uniform legal moves"); newGame(); });
         controls.add(random); content.add(controls, BorderLayout.NORTH);
         JPanel current = new JPanel(new BorderLayout(0, 8)); current.add(modelLabel, BorderLayout.NORTH); current.add(boardView);
         JPanel below = new JPanel(new BorderLayout(0, 8));
@@ -194,8 +201,8 @@ public final class Workbench extends JPanel {
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, current, explanation);
         split.setResizeWeight(.4); split.setDividerLocation(440); split.setBorder(BorderFactory.createEmptyBorder());
         content.add(split);
-        JPanel playback = Theme.card(); JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 7, 0)); buttons.setBackground(Color.WHITE);
-        buttons.add(play); buttons.add(pause); buttons.add(step); buttons.add(reset);
+        JPanel playback = Theme.card(); JPanel buttons = new JPanel(new WrapLayout(FlowLayout.LEFT, 7, 2)); buttons.setBackground(Color.WHITE);
+        buttons.add(play); buttons.add(pause); buttons.add(back); buttons.add(step); buttons.add(reset);
         slower.setToolTipText("Longer pause between moves"); faster.setToolTipText("Shorter pause between moves");
         toEnd.setToolTipText("Play the rest of this game at once, then show the final position");
         buttons.add(slower); buttons.add(speedLabel); buttons.add(faster); buttons.add(toEnd);
@@ -375,7 +382,7 @@ public final class Workbench extends JPanel {
         diagnostics.setData(state.games, state.trainingMillis, state.learner.steps(), state.learner.outcomeStatus());
         details.setText(String.format("%,d moves observed   |   %,d learning updates   |   %d sessions   |   Seed %d",
                 state.learner.steps(), state.learner.updates(), state.session, state.seed));
-        watched = state.learner; overview.resetGame(); modelLabel.setText(state.learner.learningMethod() + " - " + state.games.size() + " games"); updateBoard();
+        watched = state.learner; overview.resetGame(); past.clear(); modelLabel.setText(state.learner.learningMethod() + " - " + state.games.size() + " games"); updateBoard();
         status.setText("Saved run - " + state.games.size() + " games across " + state.session + " sessions");
         progress.setMaximum(Math.max(1, state.games.size())); progress.setValue(state.games.size());
     }
@@ -396,7 +403,7 @@ public final class Workbench extends JPanel {
         } else { evaluationValue.setText("--"); baselineValue.setText("--"); }
         tableModel.setRowCount(0);
         for (int i = history.size() - 1; i >= Math.max(0, history.size() - 200); i--) {
-            var g = history.get(i); tableModel.addRow(new Object[]{g.game(), g.session(), g.score(), g.maxTile(), g.moves(), String.format("%.2f%%", g.epsilon() * 100), g.explorationReport().group().toString(), g.explorationReport().recorded() ? g.explorationReport().deviations() : null});
+            var g = history.get(i); tableModel.addRow(new Object[]{g.game(), g.session(), g.score(), g.maxTile(), g.moves(), String.format("%.2f%%", g.epsilon() * 100), g.explorationReport().group().label(), g.explorationReport().recorded() ? g.explorationReport().deviations() : null});
         }
     }
     private void setSpeed(int level) {
@@ -410,18 +417,28 @@ public final class Workbench extends JPanel {
     private boolean fastPlayback() { return timer.isRunning() && DELAYS[speedLevel] < 120; }
     private void playToEnd() {
         timer.stop();
-        while (!board.gameOver()) { int action = pendingAction(); overview.recordDecision(board, watched, action); board = board.step(Direction.at(action), spawnRandom); }
+        while (!board.gameOver()) { int action = pendingAction(); remember(action); overview.recordDecision(board, watched, action); board = board.step(Direction.at(action), spawnRandom); }
         updateBoard();
     }
     private void newGame() {
-        timer.stop(); overview.resetGame(); long seed = ((Number) playSeed.getValue()).longValue();
+        timer.stop(); overview.resetGame(); past.clear(); long seed = ((Number) playSeed.getValue()).longValue();
         spawnRandom = new RandomSource(seed); actionRandom = new RandomSource(seed ^ 91); board = Board.start(spawnRandom); updateBoard();
     }
     private void takeStep() {
         if (board.gameOver()) { timer.stop(); updateBoard(); return; }
-        int action = pendingAction();
+        int action = pendingAction(); remember(action);
         overview.recordDecision(board, watched, action);
         board = board.step(Direction.at(action), spawnRandom); if (board.gameOver()) timer.stop(); updateBoard();
+    }
+    private void remember(int action) {
+        if (past.size() == HISTORY_LIMIT) past.removeFirst();
+        past.addLast(new Position(board, spawnRandom.state(), actionRandom.state(), action, watched, overview.tally()));
+    }
+    private void stepBack() {
+        Position p = past.pollLast(); if (p == null) return;
+        board = p.board(); spawnRandom = new RandomSource(p.spawnState()); actionRandom = new RandomSource(p.actionState());
+        decisionBoard = board; decisionLearner = p.learner(); nextAction = p.action(); overview.restore(p.tally());
+        updateBoard();
     }
     private int pendingAction() {
         if (decisionBoard != board || decisionLearner != watched) {
@@ -437,7 +454,7 @@ public final class Workbench extends JPanel {
         if (!fastPlayback() || board.gameOver()) explanation.showDecision(board, watched, best);
         overview.show(board, watched, best);
         playStatus.setText(board.gameOver() ? "Game over - no legal moves. " + board.moves() + " moves." : (timer.isRunning() ? "Playing" : "Paused") + " - " + board.moves() + " moves");
-        play.setEnabled(!board.gameOver()); step.setEnabled(!board.gameOver());
+        play.setEnabled(!board.gameOver()); step.setEnabled(!board.gameOver()); back.setEnabled(!past.isEmpty());
     }
     private void error(Throwable error) {
         status.setText("Could not complete action: " + error.getMessage());

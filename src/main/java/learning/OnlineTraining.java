@@ -21,7 +21,7 @@ final class OnlineTraining {
     private final Map<Long, double[]> patternEA = new HashMap<>();
     private final int[] index = new int[AdditiveModel.sparseCapacity()];
     private final double[] amount = new double[AdditiveModel.sparseCapacity()];
-    private final double[] previewInput = new double[PreviewModel.SIZE];
+    private final double[] previewInput;
     private final BoardFacts.Cache factCache;
     private long updates;
     private double meanAbsoluteError;
@@ -30,7 +30,9 @@ final class OnlineTraining {
         if (!patterns.lean()) throw new IllegalArgumentException("V14 uses the lean pattern vocabulary");
         this.facts = facts; this.factCache = factCache; this.patterns = patterns; this.preview = preview;
         factE = new double[AdditiveModel.parameters()]; factA = new double[AdditiveModel.parameters()];
-        previewE = new double[PreviewModel.SIZE]; previewA = new double[PreviewModel.SIZE];
+        // New v14 runs have no preview (10 Dec 2026: no measurable loss without it). Saved v14 runs that have one keep it.
+        int previewSize = preview == null ? 0 : PreviewModel.SIZE;
+        previewE = new double[previewSize]; previewA = new double[previewSize]; previewInput = new double[previewSize];
     }
     long updates() { return updates; }
     double meanAbsoluteError() { return meanAbsoluteError; }
@@ -41,7 +43,7 @@ final class OnlineTraining {
         if (!Double.isFinite(delta)) throw new IllegalStateException("Non-finite learning error");
         int n = AdditiveModel.sparse(factCache.get(cells, action), index, amount);
         long[] keys = patterns.features(cells, action).keys;
-        Arrays.fill(previewInput, 0); PreviewModel.accumulate(preview.features(cells, action), 1, previewInput);
+        if (preview != null) { Arrays.fill(previewInput, 0); PreviewModel.accumulate(preview.features(cells, action), 1, previewInput); }
         Map<Long, Integer> counts = new HashMap<>();
         for (long key : keys) counts.merge(key, 1, Integer::sum);
         double norm = 0;
@@ -58,7 +60,7 @@ final class OnlineTraining {
             double[] ea = patternEA.computeIfAbsent(entry.getKey(), k -> new double[2]); double g = delta * entry.getValue();
             patterns.addWeight(entry.getKey(), rate * step(ea[0], ea[1]) * g); ea[0] += g; ea[1] += Math.abs(g);
         }
-        double[] p = preview.weightArray();
+        double[] p = preview == null ? null : preview.weightArray();
         for (int j = 0; j < previewInput.length; j++) if (previewInput[j] != 0) {
             double g = delta * previewInput[j];
             p[j] += rate * step(previewE[j], previewA[j]) * g; previewE[j] += g; previewA[j] += Math.abs(g);
