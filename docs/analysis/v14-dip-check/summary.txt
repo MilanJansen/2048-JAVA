@@ -1,0 +1,11 @@
+Are the dips in the v14 training chart real regressions? (10 Dec 2026)
+Tool: tools/analysis/DipCheck.java. Same run as v14-app-1000 (seed 20261208, reviews on; v14 with preview, built before the preview was removed);
+after every 50 games the model plays the same 200 held-out seeds (202612081946), so only the model changes between points.
+Result: the held-out score rises from 21,154 (50 games) to 39,276 (1,000 games). Drops: -1,283 (250->300) and -1,232 (900->950) are inside the +/-2,000-2,500 margin;
+-3,316 (700->750) is the one likely real regression. It follows the first 8192 tile (game 621) and recovers by 850-900.
+Likely cause: v14 learns online with no replay, so a run of games in new late-game territory pulls shared weights (named facts) toward
+those situations, and other positions temporarily play worse until their own updates correct it. Training-chart dips are mostly not visible in the held-out score: e.g. games 551-600 averaged 31,090 in
+training while the held-out score rose to 36,291. The app's own evaluation line uses 32 games (+/-5,000-7,000): 46,619 -> 34,630 at 800 -> 900
+was noise; on 200 seeds the model went 38,006 -> 40,456.
+Per-game spread: scores have SD about 15,000 because a game either reaches 2048 (about 40,000) or not (about 16,000).
+A 50-game training block therefore moves by about +/-4,500 (95%) from luck alone; a shuffle test on the training games gave p = 0.33.

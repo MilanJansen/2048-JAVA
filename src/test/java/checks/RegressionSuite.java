@@ -36,10 +36,11 @@ public final class RegressionSuite {
         checks += RelativeChecks.run(root);
         checks += ContextualNeighbourChecks.run(root);
         checks += SizedChecks.run(root);
+        checks += OnlineChecks.run(root);
         legacyCheckpoint(root); checkpointPolicy(root); outcomeReviews(root);
         persistence(root.resolve("neural"), Learner.Kind.NEURAL);
         TrainingState state = persistence(root.resolve("interpretable"), Learner.Kind.INTERPRETABLE);
-        desktopSelection(); desktopRunSeeds(root); desktopStopAndSave(root);
+        desktopSelection(); desktopStepBack(); desktopRunSeeds(root); desktopStopAndSave(root);
         rendering(state, results);
         TrainingState fresh = new TrainingState(42, 100, 32);
         Path freshDirectory = results.resolve("untrained");
@@ -189,10 +190,10 @@ public final class RegressionSuite {
                 new int[]{scoring, waiting}, new double[]{1, 4});
         check(delayed.predict(source.cells())[waiting] > delayed.predict(source.cells())[scoring],
                 "Learned returns can favour a move with zero immediate points over a scoring move");
-        faithfulExplanations(new Learner(9));
+        faithfulExplanations(Learner.version13ForCompatibility(9));
     }
     private static void untrainedPolicy() throws Exception {
-        Learner learner = new Learner(42); byte[] original = learnerBytes(learner);
+        Learner learner = Learner.version13ForCompatibility(42); byte[] original = learnerBytes(learner);
         Board board = row(2,2,2,4); int legal = board.legalMask(), seen = 0;
         for (int a = 0; a < 4; a++) if ((legal & (1 << a)) != 0)
             near(learner.predictions(board)[a], 0, "Untrained values tie regardless of immediate score");
@@ -371,7 +372,7 @@ public final class RegressionSuite {
     private static void outcomeReviews(Path root) throws Exception {
         Board board = row(2, 0, 0, 0); int action = Direction.RIGHT.ordinal();
         check(board.slide(Direction.RIGHT).score() == 0, "Review example earns no immediate points");
-        Learner learner = new Learner(21);
+        Learner learner = Learner.version13ForCompatibility(21);
         OutcomeReview review = new OutcomeReview(21);
         var step = new OutcomeReview.Step(board.cells(), action, 0, 0, true);
         var positive = review.finish(learner, java.util.List.of(step), 1000, java.util.List.of());
@@ -383,7 +384,7 @@ public final class RegressionSuite {
         check(legacyReturnRejected, "Stable learners reject the retired whole-game return objective");
 
         // A bad game is one sample in lifetime evidence, rather than a direct rewrite of old weights.
-        Learner averaged = new Learner(4);
+        Learner averaged = Learner.version13ForCompatibility(4);
         for (int i = 1; i <= 200; i++) averaged.completeEpisode(new byte[][]{board.cells()}, new int[]{action}, new long[]{0},
                 i % 2 == 0 ? 300 : 100, i);
         double beforeBad = averaged.predictions(board)[action];
@@ -431,7 +432,7 @@ public final class RegressionSuite {
         try { OutcomeReview.read(new DataInputStream(new ByteArrayInputStream(bytes)), old.games); }
         catch (IOException expected) { rejected = true; }
         check(rejected, "Malformed review state is rejected");
-        TrainingState retained = new TrainingState(7, 100, 2);
+        TrainingState retained = new TrainingState(7, 100, 2); retained.learner = Learner.version13ForCompatibility(7 ^ 0x4c4541524eL); // replay-specific checks
         for (int i = 0; i < 40; i++) {
             long score = 1000 + i * 4;
             retained.reviews.finish(retained.learner, java.util.List.of(step), score, retained.games);
@@ -514,6 +515,25 @@ public final class RegressionSuite {
         TrainingState saved = Checkpoint.load(directory.resolve("latest.model"));
         check(saved.games.size() > 0 && saved.games.size() < 10000, "Desktop stop saves only completed games");
         check(saved.games.get(saved.games.size() - 1).game() == saved.games.size(), "Desktop saved history is consistent");
+    }
+    private static void desktopStepBack() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                var panel = new Workbench();
+                var takeStep = Workbench.class.getDeclaredMethod("takeStep"); takeStep.setAccessible(true);
+                var stepBack = Workbench.class.getDeclaredMethod("stepBack"); stepBack.setAccessible(true);
+                check(!((javax.swing.JButton) field(panel, "back")).isEnabled(), "Step back is off before any move");
+                for (int i = 0; i < 5; i++) takeStep.invoke(panel);
+                game.Board before = (game.Board) field(panel, "board");
+                takeStep.invoke(panel); byte[] forward = ((game.Board) field(panel, "board")).cells();
+                stepBack.invoke(panel);
+                check(field(panel, "board") == before, "Step back restores the previous board");
+                takeStep.invoke(panel);
+                check(java.util.Arrays.equals(forward, ((game.Board) field(panel, "board")).cells()), "Stepping forward again replays the same move and new tile");
+                for (int i = 0; i < 6; i++) stepBack.invoke(panel);
+                check(((game.Board) field(panel, "board")).moves() == 0 && !((javax.swing.JButton) field(panel, "back")).isEnabled(), "Step back reaches the start of the game, then stops");
+            } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        });
     }
     private static void desktopRunSeeds(Path root) throws Exception {
         Workbench[] panel = new Workbench[1];

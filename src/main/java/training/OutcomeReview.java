@@ -69,7 +69,7 @@ public final class OutcomeReview {
                 exploratory[i] = steps.get(i).exploratory(); predictions[i] = steps.get(i).prediction();
             }
             learner.completeEpisode(boards, actions, scores, score, episode.game(), exploratory, predictions);
-        } else {
+        } else if (!learner.onlineLearning()) {
             // Legacy checkpoints retain their original full-return update path exactly.
             train(learner, episode, STRENGTH);
             if (steps.size() <= MAX_STORED_MOVES) {
@@ -165,7 +165,7 @@ public final class OutcomeReview {
             long score = nonnegative(in.readLong()); int baselineCount = bounded(in.readInt(), 0, 100);
             double baseline = positive(in.readDouble()), spread = positive(in.readDouble()), priority = finite(in.readDouble());
             int moves = bounded(in.readInt(), 1, Integer.MAX_VALUE), explored = bounded(in.readInt(), 0, moves);
-            int updates = bounded(in.readInt(), 1, Integer.MAX_VALUE), replayed = bounded(in.readInt(), 0, game);
+            int updates = bounded(in.readInt(), 0, Integer.MAX_VALUE), replayed = bounded(in.readInt(), 0, game); // v14 learns during play: 0 boundary updates
             double error = finite(in.readDouble()), change = finite(in.readDouble());
             int n = bounded(in.readInt(), 1, HIGHLIGHTS), last = 0;
             List<Move> highlights = new ArrayList<>();

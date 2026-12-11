@@ -39,7 +39,7 @@ final class DiagnosticsPanel extends JPanel {
                 count++; score += game.score(); steps += game.moves(); random += report.selections(); changed += report.deviations();
                 recorded &= report.recorded();
             }
-            if (count > 0) rows.addRow(new Object[]{group, count, String.format(Locale.ROOT, "%,.0f", score / (double) count),
+            if (count > 0) rows.addRow(new Object[]{group.label(), count, String.format(Locale.ROOT, "%,.0f", score / (double) count),
                     String.format(Locale.ROOT, "%,.0f", steps / (double) count), !recorded ? "Not recorded" : String.format(Locale.ROOT, "%.2f%% (%d)", random * 100.0 / Math.max(1, steps), random), recorded ? changed : "Not recorded"});
         }
         timing.setText(String.format(Locale.ROOT, "Active training: %.1f min   |   %.3f ms per observed move (includes evaluation and saves)", millis / 60000.0, millis / (double) Math.max(1, moves)));

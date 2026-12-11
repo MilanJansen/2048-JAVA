@@ -1,0 +1,21 @@
+2048 Lab - training results
+
+Learns after every move; no replay or delayed copy; per-entry step sizes | recent mean absolute error 282 points
+Seed: 20261208
+Games: 1000
+Sessions: 1
+Moves observed: 1711641
+Learning updates: 1711641
+Objective: undiscounted official score increases; play until no legal moves.
+Learner: Interpretable ranking; online learner (v14; named board facts, exact-value patterns and preview; learns after every move); legal exploration.
+Version 14: V14 scores every legal move by adding three kinds of learned values: named board facts (empty cells, available directions, next-slide merges and points, the chance each direction stays open after the new tile, tile value per cell, rows that rise or fall), exact-value patterns for every row, column and 2x2 block, and the next-move preview. After every real move it nudges that move's value toward the points it earned plus the best value available on the next board (zero when the game ends). Each value has its own step size, which shrinks once its corrections start cancelling out, so settled knowledge is protected while new situations still learn quickly. There is no replay, delayed copy or deliberate exploration; new tiles already vary every game. All values start at zero (random play) and the official score is the only reward.
+Pattern tables: 31462 learned entries. Updates: 1711641 (one per real move).
+Learns after every move; no replay or delayed copy; per-entry step sizes | recent mean absolute error 282 points
+Explanation milestones: 11. Fixed diagnostic boards never train the model.
+Active time: 10.91 minutes; 0.3826 milliseconds per observed move, including evaluation and checkpoint work.
+Model selection: best.model has the highest mean on the fixed validation seeds.
+Use evaluate with a different seed for an independent final assessment.
+
+Latest evaluation: 37920.6 +/- 7480.2 (approximate 95% mean interval, n=32)
+Random baseline: 1198.3
+Best validation mean: 46619.0

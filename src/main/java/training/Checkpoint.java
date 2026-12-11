@@ -10,7 +10,7 @@ import java.util.zip.GZIPOutputStream;
 
 /** Versioned, bounded data format (no Java object deserialization). Atomic replacement. */
 public final class Checkpoint {
-    private static final int MAGIC = 0x32303438, VERSION = 13;
+    private static final int MAGIC = 0x32303438, VERSION = 14;
     private Checkpoint() {}
 
     public static void save(Path path, TrainingState state) throws IOException {
@@ -21,7 +21,7 @@ public final class Checkpoint {
             try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(
                     new GZIPOutputStream(Files.newOutputStream(temp))))) {
                 out.writeInt(MAGIC);
-                out.writeInt(state.learner.sizeAwareLearning() ? VERSION : state.learner.relativeLearning() ? 12 : 11);
+                out.writeInt(state.learner.onlineLearning() ? VERSION : state.learner.sizeAwareLearning() ? 13 : state.learner.relativeLearning() ? 12 : 11);
                 out.writeLong(state.seed);
                 out.writeInt(state.evaluateEvery);
                 out.writeInt(state.evaluationGames);

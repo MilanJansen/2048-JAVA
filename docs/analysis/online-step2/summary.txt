@@ -1,0 +1,8 @@
+Step 2 (8 Dec 2026): online TD + temporal-coherence step sizes on lean v8 inputs (facts, lean relational, preview).
+Beta chosen on separate tuning seeds (eval seed 777, 200 games): 0.05 -> 20,507; 0.2 -> 20,992; 1.0 -> 28,860.
+1,000 games, seed 20261208, holdout 200 seeds (202612081946):
+  online beta 1.0: 40,280 +/- 2,427; 0.164 ms/move; paired vs normal v8 +27,221 +/- 2,542
+  online beta 0.2: 28,955 +/- 1,875; 0.159 ms/move
+  step-1 normal v8: 13,060 +/- 757; 1.91 ms/move. lean v8: 12,341 +/- 695; 1.59 ms/move
+  Last 200 training games (beta 1.0): 2048 reached 85%, 4096 reached 27.5%.
+Online runs saved no app checkpoint (experiment class only).
