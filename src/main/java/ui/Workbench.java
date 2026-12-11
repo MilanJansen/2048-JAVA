@@ -219,7 +219,19 @@ public final class Workbench extends JPanel {
         chooser.setFileFilter(new FileNameExtensionFilter("2048 model checkpoint", "model"));
         try { Path path = Path.of(folder.getText()); if (Files.isDirectory(path)) chooser.setCurrentDirectory(path.toFile()); }
         catch (InvalidPathException ignored) { /* A chooser can repair an invalid typed folder. */ }
+        Path latest = newestCheckpoint();
+        if (latest != null) { chooser.setCurrentDirectory(latest.getParent().toFile()); chooser.setSelectedFile(latest.toFile()); }
         return chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
+    }
+
+    /** The most recently modified latest.model under runs/, so the chooser opens on the newest run. */
+    private static Path newestCheckpoint() {
+        Path runs = Path.of("runs");
+        if (!Files.isDirectory(runs)) return null;
+        try (java.util.stream.Stream<Path> dirs = Files.list(runs)) {
+            return dirs.map(d -> d.resolve("latest.model")).filter(Files::isRegularFile)
+                    .max(java.util.Comparator.comparing(m -> m.toFile().lastModified())).map(Path::toAbsolutePath).orElse(null);
+        } catch (java.io.IOException | RuntimeException e) { return null; }
     }
 
     private void beginNew() {
